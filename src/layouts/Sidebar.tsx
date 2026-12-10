@@ -7,12 +7,14 @@ import {
   Workflow,
   CircleHelp,
   LogOut,
+  PanelsTopLeft,
 } from 'lucide-react'
 
 const navigation = [
   { name: 'Dashboard', path: '/dashboard', icon: LayoutDashboard },
   { name: 'My Tasks', path: '/tasks', icon: CheckSquare },
   { name: 'Calendar', path: '/calendar', icon: CalendarDays },
+  { name: 'UI Components', path: '/components-demo', icon: PanelsTopLeft },
   { name: 'Settings', path: '/settings', icon: Settings },
 ]
 
