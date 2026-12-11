@@ -3,6 +3,9 @@ import DashboardLayout from './layouts/DashboardLayout'
 import Welcome from './pages/Welcome'
 import Dashboard from './pages/Dashboard'
 import ComponentsDemo from './pages/ComponentsDemo'
+import Tasks from './pages/Tasks'
+import CalendarPage from './pages/Calendar'
+import Settings from './pages/Settings'
 
 function App() {
   return (
@@ -11,6 +14,9 @@ function App() {
 
       <Route element={<DashboardLayout />}>
         <Route path="/dashboard" element={<Dashboard />} />
+        <Route path="/tasks" element={<Tasks />} />
+        <Route path="/calendar" element={<CalendarPage />} />
+        <Route path="/settings" element={<Settings />} />
         <Route path="/components-demo" element={<ComponentsDemo />} />
       </Route>
 
