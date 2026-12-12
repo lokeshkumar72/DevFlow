@@ -1,10 +1,16 @@
-import { Link } from 'react-router-dom'
-import { ArrowRight, CheckCircle2, LayoutDashboard } from 'lucide-react'
+﻿import { Link } from 'react-router-dom'
+import {
+  ArrowRight,
+  CheckCircle2,
+  LayoutDashboard,
+  LogIn,
+  UserPlus,
+} from 'lucide-react'
 
 function Welcome() {
   return (
-    <main className="flex min-h-screen items-center justify-center bg-slate-950 px-6 text-slate-100">
-      <div className="w-full max-w-3xl rounded-2xl border border-slate-800 bg-slate-900 p-10 shadow-2xl">
+    <main className="flex min-h-screen items-center justify-center bg-slate-950 px-6 py-10 text-slate-100">
+      <div className="w-full max-w-3xl rounded-2xl border border-slate-800 bg-slate-900 p-8 shadow-2xl sm:p-10">
         <div className="mb-8 flex items-center gap-3">
           <div className="rounded-xl bg-blue-600 p-3">
             <LayoutDashboard size={26} />
@@ -27,12 +33,31 @@ function Welcome() {
           simple and powerful dashboard.
         </p>
 
+        <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+          <Link
+            to="/login"
+            className="inline-flex items-center justify-center gap-2 rounded-lg border border-slate-700 px-6 py-3 font-semibold text-white transition hover:border-blue-500 hover:bg-slate-800"
+          >
+            <LogIn size={18} />
+            Login
+          </Link>
+
+          <Link
+            to="/signup"
+            className="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-6 py-3 font-semibold text-white transition hover:bg-blue-500"
+          >
+            <UserPlus size={18} />
+            Sign Up
+            <ArrowRight size={18} />
+          </Link>
+        </div>
+
         <Link
           to="/dashboard"
-          className="mt-8 inline-flex items-center gap-2 rounded-lg bg-blue-600 px-6 py-3 font-semibold text-white transition hover:bg-blue-500"
+          className="mt-5 inline-flex items-center gap-2 text-sm font-medium text-blue-400 transition hover:text-blue-300"
         >
           Explore DevFlow
-          <ArrowRight size={18} />
+          <ArrowRight size={16} />
         </Link>
 
         <div className="mt-12 border-t border-slate-800 pt-6 text-sm text-slate-500">

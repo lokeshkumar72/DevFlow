@@ -1,6 +1,25 @@
-import { Bell, Menu, Search } from 'lucide-react'
+﻿import { Bell, Menu, Search, LogOut } from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
+import { useAuth } from '../context/AuthContext'
 
 function Navbar() {
+  const { user, logout } = useAuth()
+  const navigate = useNavigate()
+
+  const handleLogout = () => {
+    logout()
+    navigate('/')
+  }
+
+  const initials = user?.name
+    ? user.name
+        .split(' ')
+        .map((part) => part[0])
+        .join('')
+        .slice(0, 2)
+        .toUpperCase()
+    : 'LK'
+
   return (
     <header className="flex h-20 items-center justify-between border-b border-slate-800 bg-slate-900 px-6 text-slate-100">
       <div className="flex items-center gap-4">
@@ -14,7 +33,7 @@ function Navbar() {
         <div>
           <h1 className="text-xl font-semibold">Dashboard</h1>
           <p className="hidden text-sm text-slate-400 sm:block">
-            Welcome back! Here's your productivity overview.
+            Welcome back, {user?.name || 'User'}! Here's your productivity overview.
           </p>
         </div>
       </div>
@@ -41,8 +60,16 @@ function Navbar() {
         </button>
 
         <div className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-600 font-semibold text-white">
-          LK
+          {initials}
         </div>
+
+        <button
+          onClick={handleLogout}
+          className="flex items-center gap-2 rounded-lg border border-slate-700 px-3 py-2 text-sm text-slate-300 transition hover:border-red-500 hover:bg-red-500/10 hover:text-red-400"
+        >
+          <LogOut size={17} />
+          <span className="hidden sm:inline">Logout</span>
+        </button>
       </div>
     </header>
   )

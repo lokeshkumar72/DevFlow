@@ -1,4 +1,4 @@
-import { NavLink } from 'react-router-dom'
+﻿import { NavLink, useNavigate } from 'react-router-dom'
 import {
   LayoutDashboard,
   CheckSquare,
@@ -9,6 +9,7 @@ import {
   LogOut,
   PanelsTopLeft,
 } from 'lucide-react'
+import { useAuth } from '../context/AuthContext'
 
 const navigation = [
   { name: 'Dashboard', path: '/dashboard', icon: LayoutDashboard },
@@ -19,6 +20,23 @@ const navigation = [
 ]
 
 function Sidebar() {
+  const { user, logout } = useAuth()
+  const navigate = useNavigate()
+
+  const handleLogout = () => {
+    logout()
+    navigate('/')
+  }
+
+  const initials = user?.name
+    ? user.name
+        .split(' ')
+        .map((part) => part[0])
+        .join('')
+        .slice(0, 2)
+        .toUpperCase()
+    : 'LK'
+
   return (
     <aside className="flex min-h-screen w-64 flex-col border-r border-slate-800 bg-slate-900 px-5 py-6 text-slate-100">
       <div className="mb-10 flex items-center gap-3 px-2">
@@ -57,17 +75,22 @@ function Sidebar() {
           Help & Support
         </button>
 
-        <button className="flex w-full items-center gap-3 rounded-lg px-3 py-3 text-sm text-slate-400 hover:bg-slate-800 hover:text-white">
+        <button
+          onClick={handleLogout}
+          className="flex w-full items-center gap-3 rounded-lg px-3 py-3 text-sm text-slate-400 transition hover:bg-slate-800 hover:text-red-400"
+        >
           <LogOut size={19} />
           Log out
         </button>
 
         <div className="mt-4 flex items-center gap-3 rounded-lg bg-slate-800 p-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-600 font-semibold">
-            LK
+            {initials}
           </div>
-          <div>
-            <p className="text-sm font-semibold">Lokesh Kumar</p>
+          <div className="min-w-0">
+            <p className="truncate text-sm font-semibold">
+              {user?.name || 'Guest User'}
+            </p>
             <p className="text-xs text-slate-400">Free Plan</p>
           </div>
         </div>

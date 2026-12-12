@@ -6,11 +6,15 @@ import ComponentsDemo from './pages/ComponentsDemo'
 import Tasks from './pages/Tasks'
 import CalendarPage from './pages/Calendar'
 import Settings from './pages/Settings'
+import Login from './pages/auth/Login'
+import Signup from './pages/auth/Signup'
 
 function App() {
   return (
     <Routes>
       <Route path="/" element={<Welcome />} />
+      <Route path="/login" element={<Login />} />
+      <Route path="/signup" element={<Signup />} />
 
       <Route element={<DashboardLayout />}>
         <Route path="/dashboard" element={<Dashboard />} />
