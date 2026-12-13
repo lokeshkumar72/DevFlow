@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Plus, Search, SlidersHorizontal, CalendarDays } from 'lucide-react'
 import Card from '../components/ui/Card'
 import Button from '../components/ui/Button'
-import Input from '../components/ui/Input'
+import useDebounce from '../hooks/useDebounce'
 
 const initialTasks = [
   {
@@ -41,9 +41,10 @@ const initialTasks = [
 
 function Tasks() {
   const [search, setSearch] = useState('')
+  const debouncedSearch = useDebounce(search, 500)
 
   const filteredTasks = initialTasks.filter((task) =>
-    task.title.toLowerCase().includes(search.toLowerCase()),
+    task.title.toLowerCase().includes(debouncedSearch.toLowerCase()),
   )
 
   const completedTasks = initialTasks.filter(
@@ -100,11 +101,18 @@ function Tasks() {
       <Card title="All Tasks" description="Manage and review your tasks.">
         <div className="mb-6 flex flex-col gap-3 sm:flex-row">
           <div className="flex-1">
-            <Input
+            <input
+              type="text"
               placeholder="Search tasks..."
               value={search}
               onChange={(event) => setSearch(event.target.value)}
+              className="w-full rounded-lg border border-slate-700 bg-slate-800 px-4 py-3 text-sm text-white outline-none focus:border-blue-500"
             />
+            {search !== debouncedSearch && (
+              <p className="mt-2 text-xs text-slate-500">
+                Searching...
+              </p>
+            )}
           </div>
 
           <Button variant="outline">
@@ -172,3 +180,8 @@ function Tasks() {
 }
 
 export default Tasks
+
+
+
+
+

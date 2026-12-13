@@ -2,13 +2,14 @@ import { useState } from 'react'
 import { User, Bell, Shield, Palette } from 'lucide-react'
 import Card from '../components/ui/Card'
 import Button from '../components/ui/Button'
+import useToggle from '../hooks/useToggle'
 import Input from '../components/ui/Input'
 
 function Settings() {
   const [name, setName] = useState('Lokesh Kumar')
   const [email, setEmail] = useState('lokesh@example.com')
-  const [notifications, setNotifications] = useState(true)
-  const [darkMode, setDarkMode] = useState(true)
+  const notifications = useToggle(true)
+  const darkMode = useToggle(true)
 
   return (
     <div className="space-y-8">
@@ -65,8 +66,8 @@ function Settings() {
             </div>
             <input
               type="checkbox"
-              checked={notifications}
-              onChange={(event) => setNotifications(event.target.checked)}
+              checked={notifications.value}
+              onChange={notifications.toggle}
               className="h-5 w-5 accent-blue-600"
             />
           </div>
@@ -81,8 +82,8 @@ function Settings() {
             </div>
             <input
               type="checkbox"
-              checked={darkMode}
-              onChange={(event) => setDarkMode(event.target.checked)}
+              checked={darkMode.value}
+              onChange={darkMode.toggle}
               className="h-5 w-5 accent-blue-600"
             />
           </div>
@@ -109,3 +110,4 @@ function Settings() {
 }
 
 export default Settings
+

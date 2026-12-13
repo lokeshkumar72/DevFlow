@@ -1,5 +1,6 @@
-import { createContext, useContext, useState } from 'react'
+﻿import { createContext, useContext } from 'react'
 import type { ReactNode } from 'react'
+import useLocalStorage from '../hooks/useLocalStorage'
 
 export interface User {
   name: string
@@ -20,7 +21,10 @@ interface AuthProviderProps {
 }
 
 export function AuthProvider({ children }: AuthProviderProps) {
-  const [user, setUser] = useState<User | null>(null)
+  const [user, setUser] = useLocalStorage<User | null>(
+    'devflow-user',
+    null,
+  )
 
   const login = (userData: User) => {
     setUser(userData)
