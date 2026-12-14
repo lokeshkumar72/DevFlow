@@ -1,12 +1,22 @@
 import { useState } from 'react'
-import { Plus, Search, SlidersHorizontal, CalendarDays } from 'lucide-react'
+import {
+  Plus,
+  Search,
+  SlidersHorizontal,
+  CalendarDays,
+  Trash2,
+  Pencil,
+} from 'lucide-react'
 import Card from '../components/ui/Card'
 import Button from '../components/ui/Button'
+import Modal from '../components/ui/Modal'
 import useDebounce from '../hooks/useDebounce'
+import useLocalStorage from '../hooks/useLocalStorage'
+import type { Task } from '../types/task'
 
-const initialTasks = [
+const initialTasks: Task[] = [
   {
-    id: 1,
+    id: '1',
     title: 'Complete project dashboard UI',
     category: 'Development',
     status: 'In Progress',
@@ -14,7 +24,7 @@ const initialTasks = [
     dueDate: 'Dec 12, 2026',
   },
   {
-    id: 2,
+    id: '2',
     title: 'Review React TypeScript concepts',
     category: 'Learning',
     status: 'Completed',
@@ -22,7 +32,7 @@ const initialTasks = [
     dueDate: 'Dec 11, 2026',
   },
   {
-    id: 3,
+    id: '3',
     title: 'Design authentication screens',
     category: 'Design',
     status: 'Pending',
@@ -30,7 +40,7 @@ const initialTasks = [
     dueDate: 'Dec 14, 2026',
   },
   {
-    id: 4,
+    id: '4',
     title: 'Prepare project documentation',
     category: 'Documentation',
     status: 'Pending',
@@ -40,25 +50,126 @@ const initialTasks = [
 ]
 
 function Tasks() {
+  const [tasks, setTasks] = useLocalStorage<Task[]>(
+    'devflow-tasks',
+    initialTasks,
+  )
+
+  const [isModalOpen, setIsModalOpen] = useState(false)
+  const [editingTaskId, setEditingTaskId] = useState<string | null>(null)
+  const [formData, setFormData] = useState({
+    title: '',
+    category: 'Development',
+    status: 'Pending' as Task['status'],
+    priority: 'Medium' as Task['priority'],
+    dueDate: '',
+  })
   const [search, setSearch] = useState('')
   const debouncedSearch = useDebounce(search, 500)
 
-  const filteredTasks = initialTasks.filter((task) =>
+  const filteredTasks = tasks.filter((task) =>
     task.title.toLowerCase().includes(debouncedSearch.toLowerCase()),
   )
 
-  const completedTasks = initialTasks.filter(
+  const completedTasks = tasks.filter(
     (task) => task.status === 'Completed',
   ).length
 
-  const pendingTasks = initialTasks.filter(
+  const pendingTasks = tasks.filter(
     (task) => task.status === 'Pending',
   ).length
 
-  const inProgressTasks = initialTasks.filter(
+  const inProgressTasks = tasks.filter(
     (task) => task.status === 'In Progress',
   ).length
 
+  const handleEditTask = (task: Task) => {
+    setEditingTaskId(task.id)
+
+    setFormData({
+      title: task.title,
+      category: task.category,
+      status: task.status,
+      priority: task.priority,
+      dueDate:
+        task.dueDate === 'No due date'
+          ? ''
+          : new Date(task.dueDate).toISOString().split('T')[0],
+    })
+
+    setIsModalOpen(true)
+  }
+  const handleDeleteTask = (taskId: string) => {
+    const shouldDelete = window.confirm(
+      'Are you sure you want to delete this task?',
+    )
+
+    if (!shouldDelete) return
+
+    setTasks((previousTasks) =>
+      previousTasks.filter((task) => task.id !== taskId),
+    )
+  }
+  const handleToggleComplete = (taskId: string) => {
+    setTasks((previousTasks) =>
+      previousTasks.map((task) =>
+        task.id === taskId
+          ? {
+              ...task,
+              status:
+                task.status === 'Completed' ? 'Pending' : 'Completed',
+            }
+          : task,
+      ),
+    )
+  }
+  const handleAddTask = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+
+    if (!formData.title.trim()) return
+
+    const formattedDueDate = formData.dueDate
+      ? new Date(`${formData.dueDate}T00:00:00`).toLocaleDateString(
+          'en-US',
+          { month: 'short', day: '2-digit', year: 'numeric' },
+        )
+      : 'No due date'
+
+    if (editingTaskId) {
+      setTasks((previousTasks) =>
+        previousTasks.map((task) =>
+          task.id === editingTaskId
+            ? {
+                ...task,
+                ...formData,
+                title: formData.title.trim(),
+                dueDate: formattedDueDate,
+              }
+            : task,
+        ),
+      )
+    } else {
+      const newTask: Task = {
+        id: crypto.randomUUID(),
+        ...formData,
+        title: formData.title.trim(),
+        dueDate: formattedDueDate,
+      }
+
+      setTasks((previousTasks) => [newTask, ...previousTasks])
+    }
+
+    setFormData({
+      title: '',
+      category: 'Development',
+      status: 'Pending',
+      priority: 'Medium',
+      dueDate: '',
+    })
+
+    setEditingTaskId(null)
+    setIsModalOpen(false)
+  }
   return (
     <div className="space-y-8">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
@@ -69,8 +180,7 @@ function Tasks() {
           </p>
         </div>
 
-        <Button>
-          <Plus size={18} className="mr-2" />
+        <Button onClick={() => setIsModalOpen(true)}><Plus size={18} className="mr-2" />
           Add Task
         </Button>
       </div>
@@ -108,6 +218,7 @@ function Tasks() {
               onChange={(event) => setSearch(event.target.value)}
               className="w-full rounded-lg border border-slate-700 bg-slate-800 px-4 py-3 text-sm text-white outline-none focus:border-blue-500"
             />
+
             {search !== debouncedSearch && (
               <p className="mt-2 text-xs text-slate-500">
                 Searching...
@@ -164,6 +275,30 @@ function Tasks() {
                     <CalendarDays size={15} />
                     {task.dueDate}
                   </span>
+
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => handleEditTask(task)}
+                  >
+                    <Pencil size={15} />
+                  </Button>
+
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => handleToggleComplete(task.id)}
+                  >
+                    {task.status === 'Completed' ? 'Reopen' : 'Mark Complete'}
+                  </Button>
+
+                  <Button
+                    size="sm"
+                    variant="danger"
+                    onClick={() => handleDeleteTask(task.id)}
+                  >
+                    <Trash2 size={15} />
+                  </Button>
                 </div>
               </div>
             ))
@@ -175,13 +310,128 @@ function Tasks() {
           )}
         </div>
       </Card>
+
+      <Modal
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        title={editingTaskId ? "Edit Task" : "Create New Task"}
+      >
+        <form onSubmit={handleAddTask} className="space-y-4">
+          <div>
+            <label className="mb-2 block text-sm text-slate-300">
+              Task Title
+            </label>
+            <input
+              type="text"
+              required
+              value={formData.title}
+              onChange={(event) =>
+                setFormData({ ...formData, title: event.target.value })
+              }
+              placeholder="Enter task title"
+              className="w-full rounded-lg border border-slate-700 bg-slate-800 px-4 py-3 text-sm text-white outline-none focus:border-blue-500"
+            />
+          </div>
+
+          <div>
+            <label className="mb-2 block text-sm text-slate-300">
+              Category
+            </label>
+            <select
+              value={formData.category}
+              onChange={(event) =>
+                setFormData({ ...formData, category: event.target.value })
+              }
+              className="w-full rounded-lg border border-slate-700 bg-slate-800 px-4 py-3 text-sm text-white outline-none focus:border-blue-500"
+            >
+              <option>Development</option>
+              <option>Learning</option>
+              <option>Design</option>
+              <option>Documentation</option>
+              <option>Personal</option>
+            </select>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <label className="mb-2 block text-sm text-slate-300">
+                Status
+              </label>
+              <select
+                value={formData.status}
+                onChange={(event) =>
+                  setFormData({
+                    ...formData,
+                    status: event.target.value as Task['status'],
+                  })
+                }
+                className="w-full rounded-lg border border-slate-700 bg-slate-800 px-4 py-3 text-sm text-white outline-none focus:border-blue-500"
+              >
+                <option>Pending</option>
+                <option>In Progress</option>
+                <option>Completed</option>
+              </select>
+            </div>
+
+            <div>
+              <label className="mb-2 block text-sm text-slate-300">
+                Priority
+              </label>
+              <select
+                value={formData.priority}
+                onChange={(event) =>
+                  setFormData({
+                    ...formData,
+                    priority: event.target.value as Task['priority'],
+                  })
+                }
+                className="w-full rounded-lg border border-slate-700 bg-slate-800 px-4 py-3 text-sm text-white outline-none focus:border-blue-500"
+              >
+                <option>Low</option>
+                <option>Medium</option>
+                <option>High</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label className="mb-2 block text-sm text-slate-300">
+              Due Date
+            </label>
+            <input
+              type="date"
+              value={formData.dueDate}
+              onChange={(event) =>
+                setFormData({ ...formData, dueDate: event.target.value })
+              }
+              className="w-full rounded-lg border border-slate-700 bg-slate-800 px-4 py-3 text-sm text-white outline-none focus:border-blue-500"
+            />
+          </div>
+
+          <div className="flex justify-end gap-3 pt-2">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => {
+                setIsModalOpen(false)
+                setEditingTaskId(null)
+                setFormData({
+                  title: '',
+                  category: 'Development',
+                  status: 'Pending',
+                  priority: 'Medium',
+                  dueDate: '',
+                })
+              }}
+            >
+              Cancel
+            </Button>
+            <Button type="submit">{editingTaskId ? "Update Task" : "Create Task"}</Button>
+          </div>
+        </form>
+      </Modal>
     </div>
   )
 }
 
 export default Tasks
-
-
-
-
-
