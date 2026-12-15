@@ -1,8 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
   Plus,
   Search,
-  SlidersHorizontal,
   CalendarDays,
   Trash2,
   Pencil,
@@ -67,9 +66,76 @@ function Tasks() {
   const [search, setSearch] = useState('')
   const debouncedSearch = useDebounce(search, 500)
 
-  const filteredTasks = tasks.filter((task) =>
-    task.title.toLowerCase().includes(debouncedSearch.toLowerCase()),
+  const [statusFilter, setStatusFilter] = useState('All')
+  const [priorityFilter, setPriorityFilter] = useState('All')
+  const [categoryFilter, setCategoryFilter] = useState('All')
+  const [sortBy, setSortBy] = useState('newest')
+  const [currentPage, setCurrentPage] = useState(1)
+  const itemsPerPage = 5
+
+  const filteredTasks = tasks.filter((task) => {
+    const matchesSearch = task.title
+      .toLowerCase()
+      .includes(debouncedSearch.toLowerCase())
+
+    const matchesStatus =
+      statusFilter === 'All' || task.status === statusFilter
+
+    const matchesPriority =
+      priorityFilter === 'All' || task.priority === priorityFilter
+
+    const matchesCategory =
+      categoryFilter === 'All' || task.category === categoryFilter
+
+    return (
+      matchesSearch &&
+      matchesStatus &&
+      matchesPriority &&
+      matchesCategory
+    )
+  })
+
+  const sortedTasks = [...filteredTasks].sort((a, b) => {
+    if (sortBy === 'title') {
+      return a.title.localeCompare(b.title)
+    }
+
+    if (sortBy === 'priority') {
+      const priorityOrder = { High: 3, Medium: 2, Low: 1 }
+      return priorityOrder[b.priority] - priorityOrder[a.priority]
+    }
+
+    if (sortBy === 'dueDate') {
+      const dateA = a.dueDate === 'No due date'
+        ? Infinity
+        : new Date(a.dueDate).getTime()
+
+      const dateB = b.dueDate === 'No due date'
+        ? Infinity
+        : new Date(b.dueDate).getTime()
+
+      return dateA - dateB
+    }
+
+    return b.id.localeCompare(a.id)
+  })
+
+  const totalPages = Math.ceil(sortedTasks.length / itemsPerPage)
+
+  const paginatedTasks = sortedTasks.slice(
+    (currentPage - 1) * itemsPerPage,
+    currentPage * itemsPerPage,
   )
+
+  useEffect(() => {
+    setCurrentPage(1)
+  }, [debouncedSearch, statusFilter, priorityFilter, categoryFilter, sortBy])
+
+  useEffect(() => {
+    if (currentPage > totalPages) {
+      setCurrentPage(Math.max(1, totalPages))
+    }
+  }, [currentPage, totalPages])
 
   const completedTasks = tasks.filter(
     (task) => task.status === 'Completed',
@@ -226,15 +292,58 @@ function Tasks() {
             )}
           </div>
 
-          <Button variant="outline">
-            <SlidersHorizontal size={17} className="mr-2" />
-            Filters
-          </Button>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <select
+              value={statusFilter}
+              onChange={(event) => setStatusFilter(event.target.value)}
+              className="rounded-lg border border-slate-700 bg-slate-800 px-3 py-3 text-sm text-white outline-none focus:border-blue-500"
+            >
+              <option value="All">All Statuses</option>
+              <option value="Pending">Pending</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Completed">Completed</option>
+            </select>
+
+            <select
+              value={priorityFilter}
+              onChange={(event) => setPriorityFilter(event.target.value)}
+              className="rounded-lg border border-slate-700 bg-slate-800 px-3 py-3 text-sm text-white outline-none focus:border-blue-500"
+            >
+              <option value="All">All Priorities</option>
+              <option value="Low">Low</option>
+              <option value="Medium">Medium</option>
+              <option value="High">High</option>
+            </select>
+
+            <select
+              value={categoryFilter}
+              onChange={(event) => setCategoryFilter(event.target.value)}
+              className="rounded-lg border border-slate-700 bg-slate-800 px-3 py-3 text-sm text-white outline-none focus:border-blue-500"
+            >
+              <option value="All">All Categories</option>
+              {[...new Set(tasks.map((task) => task.category))].map((category) => (
+                <option key={category} value={category}>
+                  {category}
+                </option>
+              ))}
+            </select>
+
+            <select
+              value={sortBy}
+              onChange={(event) => setSortBy(event.target.value)}
+              className="rounded-lg border border-slate-700 bg-slate-800 px-3 py-3 text-sm text-white outline-none focus:border-blue-500"
+            >
+              <option value="newest">Newest First</option>
+              <option value="title">Title (A-Z)</option>
+              <option value="priority">Priority (High-Low)</option>
+              <option value="dueDate">Due Date (Earliest)</option>
+            </select>
+          </div>
         </div>
 
         <div className="space-y-3">
-          {filteredTasks.length > 0 ? (
-            filteredTasks.map((task) => (
+          {sortedTasks.length > 0 ? (
+            paginatedTasks.map((task) => (
               <div
                 key={task.id}
                 className="flex flex-col justify-between gap-4 rounded-lg border border-slate-800 p-4 sm:flex-row sm:items-center"
@@ -309,6 +418,34 @@ function Tasks() {
             </p>
           )}
         </div>
+
+        {totalPages > 1 && (
+          <div className="mt-6 flex items-center justify-between border-t border-slate-800 pt-5">
+            <Button
+              variant="outline"
+              disabled={currentPage === 1}
+              onClick={() =>
+                setCurrentPage((page) => Math.max(1, page - 1))
+              }
+            >
+              Previous
+            </Button>
+
+            <span className="text-sm text-slate-400">
+              Page {currentPage} of {totalPages}
+            </span>
+
+            <Button
+              variant="outline"
+              disabled={currentPage === totalPages}
+              onClick={() =>
+                setCurrentPage((page) => Math.min(totalPages, page + 1))
+              }
+            >
+              Next
+            </Button>
+          </div>
+        )}
       </Card>
 
       <Modal
