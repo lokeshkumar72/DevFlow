@@ -1,4 +1,4 @@
-import { Navigate, Route, Routes } from 'react-router-dom'
+﻿import { Navigate, Route, Routes } from 'react-router-dom'
 import DashboardLayout from './layouts/DashboardLayout'
 import Welcome from './pages/Welcome'
 import Dashboard from './pages/Dashboard'
@@ -8,6 +8,7 @@ import CalendarPage from './pages/Calendar'
 import Settings from './pages/Settings'
 import Login from './pages/auth/Login'
 import Signup from './pages/auth/Signup'
+import TodosApi from './pages/TodosApi'
 
 function App() {
   return (
@@ -22,6 +23,7 @@ function App() {
         <Route path="/calendar" element={<CalendarPage />} />
         <Route path="/settings" element={<Settings />} />
         <Route path="/components-demo" element={<ComponentsDemo />} />
+        <Route path="/todos-api" element={<TodosApi />} />
       </Route>
 
       <Route path="*" element={<Navigate to="/" replace />} />
@@ -30,3 +32,5 @@ function App() {
 }
 
 export default App
+
+

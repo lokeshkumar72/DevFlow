@@ -16,6 +16,7 @@ const navigation = [
   { name: 'My Tasks', path: '/tasks', icon: CheckSquare },
   { name: 'Calendar', path: '/calendar', icon: CalendarDays },
   { name: 'UI Components', path: '/components-demo', icon: PanelsTopLeft },
+  { name: 'Todos API', path: '/todos-api', icon: Workflow },
   { name: 'Settings', path: '/settings', icon: Settings },
 ]
 
@@ -100,3 +101,4 @@ function Sidebar() {
 }
 
 export default Sidebar
+
