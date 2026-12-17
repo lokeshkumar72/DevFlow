@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+﻿import { useEffect, useState } from 'react'
 import {
   Plus,
   Search,
@@ -10,49 +10,30 @@ import Card from '../components/ui/Card'
 import Button from '../components/ui/Button'
 import Modal from '../components/ui/Modal'
 import useDebounce from '../hooks/useDebounce'
-import useLocalStorage from '../hooks/useLocalStorage'
+import { getTasks, createTask, updateTask, deleteTask } from '../services/taskService'
 import type { Task } from '../types/task'
 
-const initialTasks: Task[] = [
-  {
-    id: '1',
-    title: 'Complete project dashboard UI',
-    category: 'Development',
-    status: 'In Progress',
-    priority: 'High',
-    dueDate: 'Dec 12, 2026',
-  },
-  {
-    id: '2',
-    title: 'Review React TypeScript concepts',
-    category: 'Learning',
-    status: 'Completed',
-    priority: 'Medium',
-    dueDate: 'Dec 11, 2026',
-  },
-  {
-    id: '3',
-    title: 'Design authentication screens',
-    category: 'Design',
-    status: 'Pending',
-    priority: 'High',
-    dueDate: 'Dec 14, 2026',
-  },
-  {
-    id: '4',
-    title: 'Prepare project documentation',
-    category: 'Documentation',
-    status: 'Pending',
-    priority: 'Low',
-    dueDate: 'Dec 16, 2026',
-  },
-]
-
 function Tasks() {
-  const [tasks, setTasks] = useLocalStorage<Task[]>(
-    'devflow-tasks',
-    initialTasks,
-  )
+  const [tasks, setTasks] = useState<Task[]>([])
+  const [isLoading, setIsLoading] = useState(true)
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    const loadTasks = async () => {
+      try {
+        setError('')
+        const data = await getTasks()
+        setTasks(data)
+      } catch (error) {
+        console.error('Failed to fetch tasks:', error)
+        setError('Unable to load tasks. Please try again.')
+      } finally {
+        setIsLoading(false)
+      }
+    }
+
+    loadTasks()
+  }, [])
 
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [editingTaskId, setEditingTaskId] = useState<string | null>(null)
@@ -165,79 +146,101 @@ function Tasks() {
 
     setIsModalOpen(true)
   }
-  const handleDeleteTask = (taskId: string) => {
+  const handleDeleteTask = async (taskId: string) => {
     const shouldDelete = window.confirm(
       'Are you sure you want to delete this task?',
     )
 
     if (!shouldDelete) return
 
-    setTasks((previousTasks) =>
-      previousTasks.filter((task) => task.id !== taskId),
-    )
+    try {
+      await deleteTask(taskId)
+
+      setTasks((previousTasks) =>
+        previousTasks.filter((task) => task.id !== taskId),
+      )
+    } catch (error) {
+      console.error('Failed to delete task:', error)
+      window.alert('Unable to delete task. Please try again.')
+    }
   }
-  const handleToggleComplete = (taskId: string) => {
-    setTasks((previousTasks) =>
-      previousTasks.map((task) =>
-        task.id === taskId
-          ? {
-              ...task,
-              status:
-                task.status === 'Completed' ? 'Pending' : 'Completed',
-            }
-          : task,
-      ),
-    )
+  const handleToggleComplete = async (taskId: string) => {
+    const task = tasks.find((item) => item.id === taskId)
+
+    if (!task) return
+
+    const updatedStatus =
+      task.status === 'Completed' ? 'Pending' : 'Completed'
+
+    try {
+      const updatedTask = await updateTask(taskId, {
+        status: updatedStatus,
+      })
+
+      setTasks((previousTasks) =>
+        previousTasks.map((item) =>
+          item.id === taskId ? updatedTask : item,
+        ),
+      )
+    } catch (error) {
+      console.error('Failed to update task:', error)
+      window.alert('Unable to update task. Please try again.')
+    }
   }
-  const handleAddTask = (event: React.FormEvent<HTMLFormElement>) => {
+  const handleAddTask = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault()
 
     if (!formData.title.trim()) return
 
-    const formattedDueDate = formData.dueDate
-      ? new Date(`${formData.dueDate}T00:00:00`).toLocaleDateString(
-          'en-US',
-          { month: 'short', day: '2-digit', year: 'numeric' },
-        )
-      : 'No due date'
-
-    if (editingTaskId) {
-      setTasks((previousTasks) =>
-        previousTasks.map((task) =>
-          task.id === editingTaskId
-            ? {
-                ...task,
-                ...formData,
-                title: formData.title.trim(),
-                dueDate: formattedDueDate,
-              }
-            : task,
-        ),
-      )
-    } else {
-      const newTask: Task = {
-        id: crypto.randomUUID(),
-        ...formData,
-        title: formData.title.trim(),
-        dueDate: formattedDueDate,
-      }
-
-      setTasks((previousTasks) => [newTask, ...previousTasks])
+    const taskData = {
+      ...formData,
+      title: formData.title.trim(),
+      dueDate: formData.dueDate,
     }
 
-    setFormData({
-      title: '',
-      category: 'Development',
-      status: 'Pending',
-      priority: 'Medium',
-      dueDate: '',
-    })
+    try {
+      if (editingTaskId) {
+        const updatedTask = await updateTask(editingTaskId, taskData)
 
-    setEditingTaskId(null)
-    setIsModalOpen(false)
+        setTasks((previousTasks) =>
+          previousTasks.map((task) =>
+            task.id === editingTaskId ? updatedTask : task,
+          ),
+        )
+      } else {
+        const newTask = await createTask(taskData)
+
+        setTasks((previousTasks) => [newTask, ...previousTasks])
+      }
+
+      setFormData({
+        title: '',
+        category: 'Development',
+        status: 'Pending',
+        priority: 'Medium',
+        dueDate: '',
+      })
+
+      setEditingTaskId(null)
+      setIsModalOpen(false)
+    } catch (error) {
+      console.error('Failed to save task:', error)
+      window.alert('Unable to save task. Please try again.')
+    }
   }
   return (
     <div className="space-y-8">
+      {isLoading && (
+        <p className="text-center text-sm text-blue-400">
+          Loading tasks...
+        </p>
+      )}
+
+      {error && (
+        <p className="rounded-lg bg-red-500/10 p-4 text-sm text-red-400">
+          {error}
+        </p>
+      )}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
           <h2 className="text-2xl font-bold text-white">My Tasks</h2>
@@ -572,3 +575,10 @@ function Tasks() {
 }
 
 export default Tasks
+
+
+
+
+
+
+
