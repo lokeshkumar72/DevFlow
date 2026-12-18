@@ -1,10 +1,8 @@
-import type { LucideIcon } from 'lucide-react'
-import { TrendingUp } from 'lucide-react'
+﻿import type { LucideIcon } from 'lucide-react'
 
 interface StatCardProps {
   title: string
-  value: string
-  change: string
+  value: number
   icon: LucideIcon
   iconColor: string
   iconBackground: string
@@ -13,7 +11,6 @@ interface StatCardProps {
 function StatCard({
   title,
   value,
-  change,
   icon: Icon,
   iconColor,
   iconBackground,
@@ -30,11 +27,9 @@ function StatCard({
 
       <h3 className="mt-5 text-3xl font-bold text-white">{value}</h3>
 
-      <div className="mt-3 flex items-center gap-2 text-sm">
-        <TrendingUp size={16} className="text-emerald-400" />
-        <span className="font-medium text-emerald-400">{change}</span>
-        <span className="text-slate-500">from last month</span>
-      </div>
+      <p className="mt-3 text-sm text-slate-500">
+        Based on your current tasks
+      </p>
     </div>
   )
 }
