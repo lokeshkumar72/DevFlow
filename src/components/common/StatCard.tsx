@@ -1,6 +1,6 @@
 ﻿import type { LucideIcon } from 'lucide-react'
 
-interface StatCardProps {
+export interface StatCardProps {
   title: string
   value: number
   icon: LucideIcon
@@ -35,3 +35,4 @@ function StatCard({
 }
 
 export default StatCard
+

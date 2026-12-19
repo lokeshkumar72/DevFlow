@@ -12,6 +12,7 @@ import Modal from '../components/ui/Modal'
 import useDebounce from '../hooks/useDebounce'
 import { getTasks, createTask, updateTask, deleteTask } from '../services/taskService'
 import type { Task } from '../types/task'
+import type { FormSubmitEvent, InputChangeEvent } from '../types/events'
 
 function Tasks() {
   const [tasks, setTasks] = useState<Task[]>([])
@@ -187,7 +188,7 @@ function Tasks() {
       window.alert('Unable to update task. Please try again.')
     }
   }
-  const handleAddTask = async (event: React.FormEvent<HTMLFormElement>) => {
+  const handleAddTask = async (event: FormSubmitEvent) => {
     event.preventDefault()
 
     if (!formData.title.trim()) return
@@ -465,7 +466,7 @@ function Tasks() {
               type="text"
               required
               value={formData.title}
-              onChange={(event) =>
+              onChange={(event: InputChangeEvent) =>
                 setFormData({ ...formData, title: event.target.value })
               }
               placeholder="Enter task title"
@@ -575,6 +576,8 @@ function Tasks() {
 }
 
 export default Tasks
+
+
 
 
 
