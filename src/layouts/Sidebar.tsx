@@ -1,4 +1,4 @@
-﻿import { NavLink, useNavigate } from 'react-router-dom'
+import { NavLink, useNavigate } from 'react-router-dom'
 import {
   LayoutDashboard,
   CheckSquare,
@@ -9,7 +9,7 @@ import {
   LogOut,
   PanelsTopLeft,
 } from 'lucide-react'
-import { useAuth } from '../context/AuthContext'
+import { useAuth } from '../hooks/useAuth'
 
 const navigation = [
   { name: 'Dashboard', path: '/dashboard', icon: LayoutDashboard },
@@ -101,4 +101,5 @@ function Sidebar() {
 }
 
 export default Sidebar
+
 

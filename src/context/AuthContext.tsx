@@ -1,20 +1,6 @@
-﻿import { createContext, useContext } from 'react'
 import type { ReactNode } from 'react'
+import { AuthContext, type User } from './auth-context'
 import useLocalStorage from '../hooks/useLocalStorage'
-
-export interface User {
-  name: string
-  email: string
-}
-
-interface AuthContextType {
-  user: User | null
-  isAuthenticated: boolean
-  login: (user: User) => void
-  logout: () => void
-}
-
-const AuthContext = createContext<AuthContextType | undefined>(undefined)
 
 interface AuthProviderProps {
   children: ReactNode
@@ -48,12 +34,3 @@ export function AuthProvider({ children }: AuthProviderProps) {
   )
 }
 
-export function useAuth() {
-  const context = useContext(AuthContext)
-
-  if (!context) {
-    throw new Error('useAuth must be used within an AuthProvider')
-  }
-
-  return context
-}

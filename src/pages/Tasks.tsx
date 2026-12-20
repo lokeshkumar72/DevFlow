@@ -1,4 +1,4 @@
-﻿import { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
   Plus,
   Search,
@@ -104,20 +104,15 @@ function Tasks() {
 
   const totalPages = Math.ceil(sortedTasks.length / itemsPerPage)
 
-  const paginatedTasks = sortedTasks.slice(
-    (currentPage - 1) * itemsPerPage,
-    currentPage * itemsPerPage,
+  const safeCurrentPage = Math.min(
+    currentPage,
+    Math.max(1, totalPages),
   )
 
-  useEffect(() => {
-    setCurrentPage(1)
-  }, [debouncedSearch, statusFilter, priorityFilter, categoryFilter, sortBy])
-
-  useEffect(() => {
-    if (currentPage > totalPages) {
-      setCurrentPage(Math.max(1, totalPages))
-    }
-  }, [currentPage, totalPages])
+  const paginatedTasks = sortedTasks.slice(
+    (safeCurrentPage - 1) * itemsPerPage,
+    safeCurrentPage * itemsPerPage,
+  )
 
   const completedTasks = tasks.filter(
     (task) => task.status === 'Completed',
@@ -285,7 +280,7 @@ function Tasks() {
               type="text"
               placeholder="Search tasks..."
               value={search}
-              onChange={(event) => setSearch(event.target.value)}
+              onChange={(event) => { setSearch(event.target.value); setCurrentPage(1) }}
               className="w-full rounded-lg border border-slate-700 bg-slate-800 px-4 py-3 text-sm text-white outline-none focus:border-blue-500"
             />
 
@@ -299,7 +294,7 @@ function Tasks() {
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <select
               value={statusFilter}
-              onChange={(event) => setStatusFilter(event.target.value)}
+              onChange={(event) => { setStatusFilter(event.target.value); setCurrentPage(1) }}
               className="rounded-lg border border-slate-700 bg-slate-800 px-3 py-3 text-sm text-white outline-none focus:border-blue-500"
             >
               <option value="All">All Statuses</option>
@@ -310,7 +305,7 @@ function Tasks() {
 
             <select
               value={priorityFilter}
-              onChange={(event) => setPriorityFilter(event.target.value)}
+              onChange={(event) => { setPriorityFilter(event.target.value); setCurrentPage(1) }}
               className="rounded-lg border border-slate-700 bg-slate-800 px-3 py-3 text-sm text-white outline-none focus:border-blue-500"
             >
               <option value="All">All Priorities</option>
@@ -321,7 +316,7 @@ function Tasks() {
 
             <select
               value={categoryFilter}
-              onChange={(event) => setCategoryFilter(event.target.value)}
+              onChange={(event) => { setCategoryFilter(event.target.value); setCurrentPage(1) }}
               className="rounded-lg border border-slate-700 bg-slate-800 px-3 py-3 text-sm text-white outline-none focus:border-blue-500"
             >
               <option value="All">All Categories</option>
@@ -334,7 +329,7 @@ function Tasks() {
 
             <select
               value={sortBy}
-              onChange={(event) => setSortBy(event.target.value)}
+              onChange={(event) => { setSortBy(event.target.value); setCurrentPage(1) }}
               className="rounded-lg border border-slate-700 bg-slate-800 px-3 py-3 text-sm text-white outline-none focus:border-blue-500"
             >
               <option value="newest">Newest First</option>
@@ -427,7 +422,7 @@ function Tasks() {
           <div className="mt-6 flex items-center justify-between border-t border-slate-800 pt-5">
             <Button
               variant="outline"
-              disabled={currentPage === 1}
+              disabled={safeCurrentPage === 1}
               onClick={() =>
                 setCurrentPage((page) => Math.max(1, page - 1))
               }
@@ -436,12 +431,12 @@ function Tasks() {
             </Button>
 
             <span className="text-sm text-slate-400">
-              Page {currentPage} of {totalPages}
+              Page {safeCurrentPage} of {totalPages}
             </span>
 
             <Button
               variant="outline"
-              disabled={currentPage === totalPages}
+              disabled={safeCurrentPage === totalPages}
               onClick={() =>
                 setCurrentPage((page) => Math.min(totalPages, page + 1))
               }
@@ -576,6 +571,8 @@ function Tasks() {
 }
 
 export default Tasks
+
+
 
 
 

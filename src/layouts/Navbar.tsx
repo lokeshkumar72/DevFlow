@@ -1,6 +1,6 @@
-﻿import { Bell, Menu, Search, LogOut } from 'lucide-react'
+import { Bell, Menu, Search, LogOut } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
-import { useAuth } from '../context/AuthContext'
+import { useAuth } from '../hooks/useAuth'
 
 function Navbar() {
   const { user, logout } = useAuth()
@@ -76,3 +76,4 @@ function Navbar() {
 }
 
 export default Navbar
+

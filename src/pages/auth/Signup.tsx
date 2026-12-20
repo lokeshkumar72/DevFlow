@@ -4,7 +4,7 @@ import { Eye, EyeOff } from 'lucide-react'
 import AuthLayout from './AuthLayout'
 import Button from '../../components/ui/Button'
 import Input from '../../components/ui/Input'
-import { useAuth } from '../../context/AuthContext'
+import { useAuth } from '../../hooks/useAuth'
 
 function Signup() {
   const [name, setName] = useState('')
@@ -159,3 +159,4 @@ function Signup() {
 }
 
 export default Signup
+

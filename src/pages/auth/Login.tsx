@@ -4,7 +4,7 @@ import { Eye, EyeOff } from 'lucide-react'
 import AuthLayout from './AuthLayout'
 import Button from '../../components/ui/Button'
 import Input from '../../components/ui/Input'
-import { useAuth } from '../../context/AuthContext'
+import { useAuth } from '../../hooks/useAuth'
 
 function Login() {
   const [email, setEmail] = useState('')
@@ -38,6 +38,7 @@ function Login() {
       <form onSubmit={handleSubmit} className="space-y-5">
         <Input
           label="Email Address"
+          id="login-email"
           type="email"
           placeholder="you@example.com"
           value={email}
@@ -114,3 +115,7 @@ function Login() {
 }
 
 export default Login
+
+
+
+
