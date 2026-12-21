@@ -5,6 +5,13 @@ import { AuthProvider } from './context/AuthContext'
 import './index.css'
 import App from './App.tsx'
 
+// Restore the saved theme before rendering the application.
+const savedDarkMode = localStorage.getItem('devflow-dark-mode')
+document.documentElement.classList.toggle(
+  'light-mode',
+  savedDarkMode === 'false',
+)
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <BrowserRouter>
@@ -14,3 +21,4 @@ createRoot(document.getElementById('root')!).render(
     </BrowserRouter>
   </StrictMode>,
 )
+

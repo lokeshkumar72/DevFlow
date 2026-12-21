@@ -19,3 +19,79 @@ body {
   min-width: 320px;
   min-height: 100vh;
 }
+
+/* Light Mode Theme */
+html.light-mode {
+  color-scheme: light;
+  background: #f8fafc;
+  color: #0f172a;
+}
+
+html.light-mode body {
+  background: #f8fafc;
+  color: #0f172a;
+}
+
+html.light-mode #root {
+  background: #f8fafc;
+}
+
+/* Main backgrounds */
+html.light-mode .bg-slate-950 {
+  background-color: #f1f5f9;
+}
+
+html.light-mode .bg-slate-900 {
+  background-color: #ffffff;
+}
+
+html.light-mode .bg-slate-800 {
+  background-color: #e2e8f0;
+}
+
+html.light-mode .bg-slate-700 {
+  background-color: #cbd5e1;
+}
+
+/* Text colors */
+html.light-mode .text-white {
+  color: #0f172a;
+}
+
+html.light-mode .text-slate-100 {
+  color: #1e293b;
+}
+
+html.light-mode .text-slate-300 {
+  color: #334155;
+}
+
+html.light-mode .text-slate-400 {
+  color: #475569;
+}
+
+html.light-mode .text-slate-500 {
+  color: #64748b;
+}
+
+/* Borders */
+html.light-mode .border-slate-800 {
+  border-color: #e2e8f0;
+}
+
+html.light-mode .border-slate-700 {
+  border-color: #cbd5e1;
+}
+
+/* Inputs */
+html.light-mode input:not([type="checkbox"]),
+html.light-mode textarea,
+html.light-mode select {
+  color: #0f172a;
+}
+
+html.light-mode input::placeholder,
+html.light-mode textarea::placeholder {
+  color: #64748b;
+}
+

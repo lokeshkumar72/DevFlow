@@ -1,15 +1,52 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { User, Bell, Shield, Palette } from 'lucide-react'
 import Card from '../components/ui/Card'
 import Button from '../components/ui/Button'
-import useToggle from '../hooks/useToggle'
+import useLocalStorage from '../hooks/useLocalStorage'
 import Input from '../components/ui/Input'
+import { useAuth } from '../hooks/useAuth'
 
 function Settings() {
-  const [name, setName] = useState('Lokesh Kumar')
-  const [email, setEmail] = useState('lokesh@example.com')
-  const notifications = useToggle(true)
-  const darkMode = useToggle(true)
+  const { user, login } = useAuth()
+
+  const [name, setName] = useState(user?.name ?? '')
+  const [email, setEmail] = useState(user?.email ?? '')
+  const [success, setSuccess] = useState('')
+
+  const [notifications, setNotifications] = useLocalStorage<boolean>('devflow-notifications', true)
+  const [darkMode, setDarkMode] = useLocalStorage<boolean>('devflow-dark-mode', true)
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('light-mode', !darkMode)
+  }, [darkMode])
+
+  useEffect(() => {
+    setName(user?.name ?? '')
+    setEmail(user?.email ?? '')
+  }, [user])
+
+  const initials = name
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((part) => part[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase()
+
+  const handleSave = () => {
+    if (!name.trim() || !email.trim()) {
+      setSuccess('')
+      return
+    }
+
+    login({
+      name: name.trim(),
+      email: email.trim(),
+    })
+
+    setSuccess('Profile settings saved successfully!')
+  }
 
   return (
     <div className="space-y-8">
@@ -23,10 +60,10 @@ function Settings() {
       <Card title="Profile Information" description="Update your personal details.">
         <div className="mb-6 flex items-center gap-3">
           <div className="flex h-14 w-14 items-center justify-center rounded-full bg-blue-600 text-xl font-bold text-white">
-            LK
+            {initials || 'U'}
           </div>
           <div>
-            <p className="font-semibold text-white">{name}</p>
+            <p className="font-semibold text-white">{name || 'User'}</p>
             <p className="text-sm text-slate-400">DevFlow Member</p>
           </div>
         </div>
@@ -35,22 +72,34 @@ function Settings() {
           <Input
             label="Full Name"
             value={name}
-            onChange={(event) => setName(event.target.value)}
+            onChange={(event) => {
+              setName(event.target.value)
+              setSuccess('')
+            }}
             placeholder="Enter your name"
           />
           <Input
             label="Email Address"
             type="email"
             value={email}
-            onChange={(event) => setEmail(event.target.value)}
+            onChange={(event) => {
+              setEmail(event.target.value)
+              setSuccess('')
+            }}
             placeholder="Enter your email"
           />
         </div>
 
         <div className="mt-5">
-          <Button onClick={() => alert('Profile settings saved!')}>
+          <Button onClick={handleSave}>
             Save Changes
           </Button>
+
+          {success && (
+            <p className="mt-3 text-sm text-emerald-400" role="status">
+              {success}
+            </p>
+          )}
         </div>
       </Card>
 
@@ -61,13 +110,15 @@ function Settings() {
               <Bell className="text-blue-400" size={20} />
               <div>
                 <p className="text-sm font-medium text-white">Notifications</p>
-                <p className="text-xs text-slate-500">Receive task reminders and updates.</p>
+                <p className="text-xs text-slate-500">
+                  Receive task reminders and updates.
+                </p>
               </div>
             </div>
             <input
               type="checkbox"
-              checked={notifications.value}
-              onChange={notifications.toggle}
+              checked={notifications}
+              onChange={(event) => setNotifications(event.target.checked)}
               className="h-5 w-5 accent-blue-600"
             />
           </div>
@@ -77,13 +128,15 @@ function Settings() {
               <Palette className="text-blue-400" size={20} />
               <div>
                 <p className="text-sm font-medium text-white">Dark Mode</p>
-                <p className="text-xs text-slate-500">Use the dark appearance.</p>
+                <p className="text-xs text-slate-500">
+                  Use the dark appearance.
+                </p>
               </div>
             </div>
             <input
               type="checkbox"
-              checked={darkMode.value}
-              onChange={darkMode.toggle}
+              checked={darkMode}
+              onChange={(event) => setDarkMode(event.target.checked)}
               className="h-5 w-5 accent-blue-600"
             />
           </div>
@@ -95,9 +148,12 @@ function Settings() {
           <Shield className="text-emerald-400" size={22} />
           <div>
             <p className="text-sm font-medium text-white">Account Security</p>
-            <p className="text-xs text-slate-500">Your account settings are protected.</p>
+            <p className="text-xs text-slate-500">
+              Your account settings are protected.
+            </p>
           </div>
         </div>
+
         <div className="mt-5 border-t border-slate-800 pt-5">
           <div className="flex items-center gap-3">
             <User className="text-blue-400" size={20} />
@@ -110,4 +166,5 @@ function Settings() {
 }
 
 export default Settings
+
 
