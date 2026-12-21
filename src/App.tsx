@@ -1,5 +1,6 @@
-﻿import { Navigate, Route, Routes } from 'react-router-dom'
+import { Navigate, Route, Routes } from 'react-router-dom'
 import DashboardLayout from './layouts/DashboardLayout'
+import ProtectedRoute from './components/common/ProtectedRoute'
 import Welcome from './pages/Welcome'
 import Dashboard from './pages/Dashboard'
 import ComponentsDemo from './pages/ComponentsDemo'
@@ -17,13 +18,15 @@ function App() {
       <Route path="/login" element={<Login />} />
       <Route path="/signup" element={<Signup />} />
 
-      <Route element={<DashboardLayout />}>
-        <Route path="/dashboard" element={<Dashboard />} />
-        <Route path="/tasks" element={<Tasks />} />
-        <Route path="/calendar" element={<CalendarPage />} />
-        <Route path="/settings" element={<Settings />} />
-        <Route path="/components-demo" element={<ComponentsDemo />} />
-        <Route path="/todos-api" element={<TodosApi />} />
+      <Route element={<ProtectedRoute />}>
+        <Route element={<DashboardLayout />}>
+          <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/tasks" element={<Tasks />} />
+          <Route path="/calendar" element={<CalendarPage />} />
+          <Route path="/settings" element={<Settings />} />
+          <Route path="/components-demo" element={<ComponentsDemo />} />
+          <Route path="/todos-api" element={<TodosApi />} />
+        </Route>
       </Route>
 
       <Route path="*" element={<Navigate to="/" replace />} />
@@ -32,5 +35,3 @@ function App() {
 }
 
 export default App
-
-

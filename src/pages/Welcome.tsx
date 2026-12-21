@@ -1,4 +1,4 @@
-﻿import { Link } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import {
   ArrowRight,
   CheckCircle2,
@@ -53,7 +53,7 @@ function Welcome() {
         </div>
 
         <Link
-          to="/dashboard"
+          to="/login"
           className="mt-5 inline-flex items-center gap-2 text-sm font-medium text-blue-400 transition hover:text-blue-300"
         >
           Explore DevFlow
@@ -69,3 +69,4 @@ function Welcome() {
 }
 
 export default Welcome
+
