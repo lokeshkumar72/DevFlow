@@ -20,10 +20,6 @@ function Settings() {
     document.documentElement.classList.toggle('light-mode', !darkMode)
   }, [darkMode])
 
-  useEffect(() => {
-    setName(user?.name ?? '')
-    setEmail(user?.email ?? '')
-  }, [user])
 
   const initials = name
     .trim()
@@ -166,5 +162,3 @@ function Settings() {
 }
 
 export default Settings
-
-
