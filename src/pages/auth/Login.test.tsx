@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { MemoryRouter } from 'react-router-dom'
 import Login from './Login'
@@ -26,6 +26,7 @@ vi.mock('react-router-dom', async (importOriginal) => {
 describe('Login', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    mockLogin.mockResolvedValue(undefined)
   })
 
   it('renders the login form', () => {
@@ -58,7 +59,7 @@ describe('Login', () => {
     expect(screen.getByRole('button', { name: 'Hide password' })).toBeInTheDocument()
   })
 
-  it('submits login details and navigates to dashboard', () => {
+  it('submits login details and navigates to dashboard', async () => {
     render(
       <MemoryRouter>
         <Login />
@@ -75,12 +76,37 @@ describe('Login', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Sign In' }))
 
-    expect(mockLogin).toHaveBeenCalledWith({
-      name: 'lokesh',
-      email: 'lokesh@example.com',
+    await waitFor(() => {
+      expect(mockLogin).toHaveBeenCalledWith(
+        'lokesh@example.com',
+        'password123',
+      )
     })
 
-    expect(mockNavigate).toHaveBeenCalledWith('/dashboard')
+    await waitFor(() => {
+      expect(mockNavigate).toHaveBeenCalledWith('/dashboard')
+    })
+  })
+
+  it('displays the signup success message', () => {
+    render(
+      <MemoryRouter
+        initialEntries={[
+          {
+            pathname: '/login',
+            state: {
+              message: 'Account created successfully. Please sign in.',
+            },
+          },
+        ]}
+      >
+        <Login />
+      </MemoryRouter>,
+    )
+
+    expect(
+      screen.getByRole('status'),
+    ).toHaveTextContent('Account created successfully. Please sign in.')
   })
 
   it('allows the Remember me checkbox to be selected', () => {
@@ -99,4 +125,3 @@ describe('Login', () => {
     expect(rememberMe).toBeChecked()
   })
 })
-

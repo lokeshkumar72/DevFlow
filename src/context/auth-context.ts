@@ -1,15 +1,19 @@
 import { createContext } from 'react'
 
 export interface User {
+  id: string
   name: string
   email: string
+  createdAt?: string
 }
 
 export interface AuthContextType {
   user: User | null
+  accessToken: string | null
   isAuthenticated: boolean
-  login: (user: User) => void
-  logout: () => void
+  isLoading: boolean
+  login: (email: string, password: string) => Promise<void>
+  logout: () => Promise<void>
 }
 
 export const AuthContext = createContext<AuthContextType | undefined>(

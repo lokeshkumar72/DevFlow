@@ -1,27 +1,27 @@
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { User, Bell, Shield, Palette } from 'lucide-react'
 import Card from '../components/ui/Card'
-import Button from '../components/ui/Button'
 import useLocalStorage from '../hooks/useLocalStorage'
-import Input from '../components/ui/Input'
 import { useAuth } from '../hooks/useAuth'
 
 function Settings() {
-  const { user, login } = useAuth()
+  const { user } = useAuth()
 
-  const [name, setName] = useState(user?.name ?? '')
-  const [email, setEmail] = useState(user?.email ?? '')
-  const [success, setSuccess] = useState('')
+  const [notifications, setNotifications] = useLocalStorage<boolean>(
+    'devflow-notifications',
+    true,
+  )
 
-  const [notifications, setNotifications] = useLocalStorage<boolean>('devflow-notifications', true)
-  const [darkMode, setDarkMode] = useLocalStorage<boolean>('devflow-dark-mode', true)
+  const [darkMode, setDarkMode] = useLocalStorage<boolean>(
+    'devflow-dark-mode',
+    true,
+  )
 
   useEffect(() => {
     document.documentElement.classList.toggle('light-mode', !darkMode)
   }, [darkMode])
 
-
-  const initials = name
+  const initials = (user?.name ?? 'User')
     .trim()
     .split(/\s+/)
     .filter(Boolean)
@@ -29,20 +29,6 @@ function Settings() {
     .join('')
     .slice(0, 2)
     .toUpperCase()
-
-  const handleSave = () => {
-    if (!name.trim() || !email.trim()) {
-      setSuccess('')
-      return
-    }
-
-    login({
-      name: name.trim(),
-      email: email.trim(),
-    })
-
-    setSuccess('Profile settings saved successfully!')
-  }
 
   return (
     <div className="space-y-8">
@@ -53,53 +39,52 @@ function Settings() {
         </p>
       </div>
 
-      <Card title="Profile Information" description="Update your personal details.">
+      <Card
+        title="Profile Information"
+        description="Your registered account details."
+      >
         <div className="mb-6 flex items-center gap-3">
           <div className="flex h-14 w-14 items-center justify-center rounded-full bg-blue-600 text-xl font-bold text-white">
             {initials || 'U'}
           </div>
+
           <div>
-            <p className="font-semibold text-white">{name || 'User'}</p>
+            <p className="font-semibold text-white">
+              {user?.name || 'User'}
+            </p>
             <p className="text-sm text-slate-400">DevFlow Member</p>
           </div>
         </div>
 
         <div className="grid gap-5 sm:grid-cols-2">
-          <Input
-            label="Full Name"
-            value={name}
-            onChange={(event) => {
-              setName(event.target.value)
-              setSuccess('')
-            }}
-            placeholder="Enter your name"
-          />
-          <Input
-            label="Email Address"
-            type="email"
-            value={email}
-            onChange={(event) => {
-              setEmail(event.target.value)
-              setSuccess('')
-            }}
-            placeholder="Enter your email"
-          />
-        </div>
-
-        <div className="mt-5">
-          <Button onClick={handleSave}>
-            Save Changes
-          </Button>
-
-          {success && (
-            <p className="mt-3 text-sm text-emerald-400" role="status">
-              {success}
+          <div>
+            <p className="mb-2 text-sm font-medium text-slate-300">
+              Full Name
             </p>
-          )}
+            <p className="rounded-lg border border-slate-700 bg-slate-900 px-4 py-3 text-sm text-slate-300">
+              {user?.name || 'Not available'}
+            </p>
+          </div>
+
+          <div>
+            <p className="mb-2 text-sm font-medium text-slate-300">
+              Email Address
+            </p>
+            <p className="rounded-lg border border-slate-700 bg-slate-900 px-4 py-3 text-sm text-slate-300">
+              {user?.email || 'Not available'}
+            </p>
+          </div>
         </div>
+
+        <p className="mt-4 text-xs text-slate-500">
+          Profile editing will be available after backend profile updates are implemented.
+        </p>
       </Card>
 
-      <Card title="Preferences" description="Customize your DevFlow experience.">
+      <Card
+        title="Preferences"
+        description="Customize your DevFlow experience."
+      >
         <div className="space-y-5">
           <div className="flex items-center justify-between gap-4">
             <div className="flex items-center gap-3">
@@ -111,6 +96,7 @@ function Settings() {
                 </p>
               </div>
             </div>
+
             <input
               type="checkbox"
               checked={notifications}
@@ -129,6 +115,7 @@ function Settings() {
                 </p>
               </div>
             </div>
+
             <input
               type="checkbox"
               checked={darkMode}
@@ -139,11 +126,16 @@ function Settings() {
         </div>
       </Card>
 
-      <Card title="Account & Security" description="Review your account settings.">
+      <Card
+        title="Account & Security"
+        description="Review your account settings."
+      >
         <div className="flex items-center gap-3">
           <Shield className="text-emerald-400" size={22} />
           <div>
-            <p className="text-sm font-medium text-white">Account Security</p>
+            <p className="text-sm font-medium text-white">
+              Account Security
+            </p>
             <p className="text-xs text-slate-500">
               Your account settings are protected.
             </p>
@@ -162,3 +154,4 @@ function Settings() {
 }
 
 export default Settings
+

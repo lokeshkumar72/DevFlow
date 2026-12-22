@@ -1,10 +1,11 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import axios from 'axios'
 import { Eye, EyeOff } from 'lucide-react'
 import AuthLayout from './AuthLayout'
 import Button from '../../components/ui/Button'
 import Input from '../../components/ui/Input'
-import { useAuth } from '../../hooks/useAuth'
+import authService from '../../services/authService'
 
 function Signup() {
   const [name, setName] = useState('')
@@ -15,11 +16,11 @@ function Signup() {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
   const [acceptTerms, setAcceptTerms] = useState(false)
   const [error, setError] = useState('')
+  const [isSubmitting, setIsSubmitting] = useState(false)
 
-  const { login } = useAuth()
   const navigate = useNavigate()
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
 
     if (password.length < 8) {
@@ -38,13 +39,25 @@ function Signup() {
     }
 
     setError('')
+    setIsSubmitting(true)
 
-    login({
-      name,
-      email,
-    })
-
-    navigate('/dashboard')
+    try {
+      await authService.signup(name.trim(), email.trim(), password)
+      navigate('/login', {
+        state: { message: 'Account created successfully. Please sign in.' },
+      })
+    } catch (error) {
+      if (axios.isAxiosError(error)) {
+        setError(
+          error.response?.data?.message ||
+          'Unable to create your account. Please try again.',
+        )
+      } else {
+        setError('Something went wrong. Please try again.')
+      }
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   return (
@@ -143,8 +156,8 @@ function Signup() {
           </p>
         )}
 
-        <Button type="submit" fullWidth size="lg">
-          Create Account
+        <Button type="submit" fullWidth size="lg" disabled={isSubmitting}>
+          {isSubmitting ? 'Creating Account...' : 'Create Account'}
         </Button>
       </form>
 
@@ -159,4 +172,3 @@ function Signup() {
 }
 
 export default Signup
-

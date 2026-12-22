@@ -1,33 +1,52 @@
 import { useState, type FormEvent } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
+import axios from 'axios'
 import { Eye, EyeOff } from 'lucide-react'
 import AuthLayout from './AuthLayout'
 import Button from '../../components/ui/Button'
 import Input from '../../components/ui/Input'
 import { useAuth } from '../../hooks/useAuth'
 
+interface LoginLocationState {
+  message?: string
+}
+
 function Login() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [rememberMe, setRememberMe] = useState(false)
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [error, setError] = useState('')
 
   const { login } = useAuth()
   const navigate = useNavigate()
+  const location = useLocation()
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const successMessage = (
+    location.state as LoginLocationState | null
+  )?.message
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
+    setError('')
+    setIsSubmitting(true)
 
-    login({
-      name: email.split('@')[0],
-      email,
-    })
-
-    if (rememberMe) {
-      // Persistent authentication will be implemented later.
+    try {
+      await login(email.trim(), password)
+      navigate('/dashboard')
+    } catch (error) {
+      if (axios.isAxiosError(error)) {
+        setError(
+          error.response?.data?.message ||
+          'Unable to log in. Please try again.',
+        )
+      } else {
+        setError('Something went wrong. Please try again.')
+      }
+    } finally {
+      setIsSubmitting(false)
     }
-
-    navigate('/dashboard')
   }
 
   return (
@@ -35,6 +54,15 @@ function Login() {
       title="Welcome back"
       subtitle="Enter your details to access your DevFlow account."
     >
+      {successMessage && (
+        <p
+          className="mb-5 rounded-lg border border-emerald-500/20 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-400"
+          role="status"
+        >
+          {successMessage}
+        </p>
+      )}
+
       <form onSubmit={handleSubmit} className="space-y-5">
         <Input
           label="Email Address"
@@ -93,8 +121,14 @@ function Login() {
           Remember me
         </label>
 
-        <Button type="submit" fullWidth size="lg">
-          Sign In
+        {error && (
+          <p className="text-sm text-red-400" role="alert">
+            {error}
+          </p>
+        )}
+
+        <Button type="submit" fullWidth size="lg" disabled={isSubmitting}>
+          {isSubmitting ? 'Signing In...' : 'Sign In'}
         </Button>
       </form>
 
@@ -115,7 +149,3 @@ function Login() {
 }
 
 export default Login
-
-
-
-
