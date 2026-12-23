@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import {
   Plus,
   Search,
@@ -10,31 +10,19 @@ import Card from '../components/ui/Card'
 import Button from '../components/ui/Button'
 import Modal from '../components/ui/Modal'
 import useDebounce from '../hooks/useDebounce'
-import { getTasks, createTask, updateTask, deleteTask } from '../services/taskService'
+import useTasks from '../hooks/useTasks'
 import type { Task } from '../types/task'
 import type { FormSubmitEvent, InputChangeEvent } from '../types/events'
 
 function Tasks() {
-  const [tasks, setTasks] = useState<Task[]>([])
-  const [isLoading, setIsLoading] = useState(true)
-  const [error, setError] = useState('')
-
-  useEffect(() => {
-    const loadTasks = async () => {
-      try {
-        setError('')
-        const data = await getTasks()
-        setTasks(data)
-      } catch (error) {
-        console.error('Failed to fetch tasks:', error)
-        setError('Unable to load tasks. Please try again.')
-      } finally {
-        setIsLoading(false)
-      }
-    }
-
-    loadTasks()
-  }, [])
+  const {
+    tasks,
+    isLoading,
+    error,
+    addTask,
+    editTask,
+    removeTask,
+  } = useTasks()
 
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [editingTaskId, setEditingTaskId] = useState<string | null>(null)
@@ -150,11 +138,7 @@ function Tasks() {
     if (!shouldDelete) return
 
     try {
-      await deleteTask(taskId)
-
-      setTasks((previousTasks) =>
-        previousTasks.filter((task) => task.id !== taskId),
-      )
+      await removeTask(taskId)
     } catch (error) {
       console.error('Failed to delete task:', error)
       window.alert('Unable to delete task. Please try again.')
@@ -169,15 +153,7 @@ function Tasks() {
       task.status === 'Completed' ? 'Pending' : 'Completed'
 
     try {
-      const updatedTask = await updateTask(taskId, {
-        status: updatedStatus,
-      })
-
-      setTasks((previousTasks) =>
-        previousTasks.map((item) =>
-          item.id === taskId ? updatedTask : item,
-        ),
-      )
+      await editTask(taskId, { status: updatedStatus })
     } catch (error) {
       console.error('Failed to update task:', error)
       window.alert('Unable to update task. Please try again.')
@@ -196,17 +172,9 @@ function Tasks() {
 
     try {
       if (editingTaskId) {
-        const updatedTask = await updateTask(editingTaskId, taskData)
-
-        setTasks((previousTasks) =>
-          previousTasks.map((task) =>
-            task.id === editingTaskId ? updatedTask : task,
-          ),
-        )
+        await editTask(editingTaskId, taskData)
       } else {
-        const newTask = await createTask(taskData)
-
-        setTasks((previousTasks) => [newTask, ...previousTasks])
+        await addTask(taskData)
       }
 
       setFormData({
