@@ -19,6 +19,7 @@ function Tasks() {
     tasks,
     isLoading,
     error,
+    fetchTasks,
     addTask,
     editTask,
     removeTask,
@@ -201,9 +202,17 @@ function Tasks() {
       )}
 
       {error && (
-        <p className="rounded-lg bg-red-500/10 p-4 text-sm text-red-400">
-          {error}
-        </p>
+        <div className="flex flex-col gap-3 rounded-lg bg-red-500/10 p-4 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-sm text-red-400">{error}</p>
+          <button
+            type="button"
+            onClick={fetchTasks}
+            disabled={isLoading}
+            className="rounded-lg bg-red-500/20 px-4 py-2 text-sm font-medium text-red-300 transition hover:bg-red-500/30 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {isLoading ? 'Retrying...' : 'Try again'}
+          </button>
+        </div>
       )}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
