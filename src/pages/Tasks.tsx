@@ -395,31 +395,39 @@ function Tasks() {
           )}
         </div>
 
-        {totalPages > 1 && (
-          <div className="mt-6 flex items-center justify-between border-t border-slate-800 pt-5">
-            <Button
-              variant="outline"
-              disabled={safeCurrentPage === 1}
-              onClick={() =>
-                setCurrentPage((page) => Math.max(1, page - 1))
-              }
-            >
-              Previous
-            </Button>
+        {sortedTasks.length > 0 && (
+          <div className="mt-6 flex flex-col gap-3 border-t border-slate-800 pt-5 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-sm text-slate-400">
+              Showing {(safeCurrentPage - 1) * itemsPerPage + 1}-{Math.min(safeCurrentPage * itemsPerPage, sortedTasks.length)} of {sortedTasks.length} tasks
+            </p>
 
-            <span className="text-sm text-slate-400">
-              Page {safeCurrentPage} of {totalPages}
-            </span>
+            {totalPages > 1 && (
+              <div className="flex items-center justify-between gap-4">
+                <Button
+                  variant="outline"
+                  disabled={safeCurrentPage === 1}
+                  onClick={() =>
+                    setCurrentPage((page) => Math.max(1, page - 1))
+                  }
+                >
+                  Previous
+                </Button>
 
-            <Button
-              variant="outline"
-              disabled={safeCurrentPage === totalPages}
-              onClick={() =>
-                setCurrentPage((page) => Math.min(totalPages, page + 1))
-              }
-            >
-              Next
-            </Button>
+                <span className="text-sm text-slate-400">
+                  Page {safeCurrentPage} of {totalPages}
+                </span>
+
+                <Button
+                  variant="outline"
+                  disabled={safeCurrentPage === totalPages}
+                  onClick={() =>
+                    setCurrentPage((page) => Math.min(totalPages, page + 1))
+                  }
+                >
+                  Next
+                </Button>
+              </div>
+            )}
           </div>
         )}
       </Card>
