@@ -8,8 +8,8 @@ interface RecentTasksProps {
 function RecentTasks({ tasks }: RecentTasksProps) {
   const recentTasks = [...tasks]
     .sort((a, b) => {
-      const dateA = new Date(a.dueDate || 0).getTime()
-      const dateB = new Date(b.dueDate || 0).getTime()
+      const dateA = new Date(a.updatedAt || a.createdAt || 0).getTime()
+      const dateB = new Date(b.updatedAt || b.createdAt || 0).getTime()
       return dateB - dateA
     })
     .slice(0, 5)
@@ -19,7 +19,7 @@ function RecentTasks({ tasks }: RecentTasksProps) {
       <div className="mb-6">
         <h3 className="text-lg font-semibold text-white">Recent Tasks</h3>
         <p className="mt-1 text-sm text-slate-400">
-          Keep track of your latest activities.
+          Your five most recently updated tasks.
         </p>
       </div>
 
@@ -39,7 +39,7 @@ function RecentTasks({ tasks }: RecentTasksProps) {
                 <p className="mt-1 text-xs text-slate-500">{task.category}</p>
               </div>
 
-              <div className="flex flex-wrap items-center gap-4">
+              <div className="flex flex-wrap items-center gap-3">
                 <span
                   className={`rounded-full px-3 py-1 text-xs font-medium ${
                     task.status === 'Completed'
@@ -50,6 +50,18 @@ function RecentTasks({ tasks }: RecentTasksProps) {
                   }`}
                 >
                   {task.status}
+                </span>
+
+                <span
+                  className={`rounded-full px-3 py-1 text-xs font-medium ${
+                    task.priority === 'High'
+                      ? 'bg-red-500/10 text-red-400'
+                      : task.priority === 'Medium'
+                        ? 'bg-amber-500/10 text-amber-400'
+                        : 'bg-slate-500/10 text-slate-400'
+                  }`}
+                >
+                  {task.priority}
                 </span>
 
                 <span className="flex items-center gap-2 text-xs text-slate-400">
@@ -66,3 +78,4 @@ function RecentTasks({ tasks }: RecentTasksProps) {
 }
 
 export default RecentTasks
+

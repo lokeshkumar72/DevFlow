@@ -1,4 +1,4 @@
-import { NavLink, useNavigate } from 'react-router-dom'
+﻿import { NavLink, useNavigate } from 'react-router-dom'
 import {
   LayoutDashboard,
   CheckSquare,
@@ -8,8 +8,14 @@ import {
   CircleHelp,
   LogOut,
   PanelsTopLeft,
+  X,
 } from 'lucide-react'
 import { useAuth } from '../hooks/useAuth'
+
+interface SidebarProps {
+  isOpen: boolean
+  onClose: () => void
+}
 
 const navigation = [
   { name: 'Dashboard', path: '/dashboard', icon: LayoutDashboard },
@@ -20,12 +26,12 @@ const navigation = [
   { name: 'Settings', path: '/settings', icon: Settings },
 ]
 
-function Sidebar() {
+function Sidebar({ isOpen, onClose }: SidebarProps) {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
 
-  const handleLogout = () => {
-    logout()
+  const handleLogout = async () => {
+    await logout()
     navigate('/')
   }
 
@@ -39,67 +45,92 @@ function Sidebar() {
     : 'LK'
 
   return (
-    <aside className="flex min-h-screen w-64 flex-col border-r border-slate-800 bg-slate-900 px-5 py-6 text-slate-100">
-      <div className="mb-10 flex items-center gap-3 px-2">
-        <div className="rounded-lg bg-blue-600 p-2">
-          <Workflow size={24} />
-        </div>
-        <span className="text-xl font-bold">DevFlow</span>
-      </div>
-
-      <p className="mb-4 px-3 text-xs font-semibold uppercase tracking-wider text-slate-500">
-        Workspace
-      </p>
-
-      <nav className="flex-1 space-y-2">
-        {navigation.map(({ name, path, icon: Icon }) => (
-          <NavLink
-            key={path}
-            to={path}
-            className={({ isActive }) =>
-              `flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-medium transition ${
-                isActive
-                  ? 'bg-blue-600 text-white'
-                  : 'text-slate-400 hover:bg-slate-800 hover:text-white'
-              }`
-            }
-          >
-            <Icon size={19} />
-            {name}
-          </NavLink>
-        ))}
-      </nav>
-
-      <div className="space-y-2 border-t border-slate-800 pt-5">
-        <button className="flex w-full items-center gap-3 rounded-lg px-3 py-3 text-sm text-slate-400 hover:bg-slate-800 hover:text-white">
-          <CircleHelp size={19} />
-          Help & Support
-        </button>
-
+    <>
+      {isOpen && (
         <button
-          onClick={handleLogout}
-          className="flex w-full items-center gap-3 rounded-lg px-3 py-3 text-sm text-slate-400 transition hover:bg-slate-800 hover:text-red-400"
-        >
-          <LogOut size={19} />
-          Log out
-        </button>
+          type="button"
+          aria-label="Close menu"
+          onClick={onClose}
+          className="fixed inset-0 z-30 bg-black/60 lg:hidden"
+        />
+      )}
 
-        <div className="mt-4 flex items-center gap-3 rounded-lg bg-slate-800 p-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-600 font-semibold">
-            {initials}
+      <aside
+        className={`fixed inset-y-0 left-0 z-40 flex min-h-screen w-64 flex-col border-r border-slate-800 bg-slate-900 px-5 py-6 text-slate-100 transition-transform duration-300 lg:static lg:translate-x-0 ${
+          isOpen ? 'translate-x-0' : '-translate-x-full'
+        }`}
+      >
+        <div className="mb-10 flex items-center justify-between gap-3 px-2">
+          <div className="flex items-center gap-3">
+            <div className="rounded-lg bg-blue-600 p-2">
+              <Workflow size={24} />
+            </div>
+            <span className="text-xl font-bold">DevFlow</span>
           </div>
-          <div className="min-w-0">
-            <p className="truncate text-sm font-semibold">
-              {user?.name || 'Guest User'}
-            </p>
-            <p className="text-xs text-slate-400">Free Plan</p>
+
+          <button
+            type="button"
+            aria-label="Close menu"
+            onClick={onClose}
+            className="rounded-lg p-2 text-slate-400 hover:bg-slate-800 hover:text-white lg:hidden"
+          >
+            <X size={20} />
+          </button>
+        </div>
+
+        <p className="mb-4 px-3 text-xs font-semibold uppercase tracking-wider text-slate-500">
+          Workspace
+        </p>
+
+        <nav className="flex-1 space-y-2">
+          {navigation.map(({ name, path, icon: Icon }) => (
+            <NavLink
+              key={path}
+              to={path}
+              onClick={onClose}
+              className={({ isActive }) =>
+                `flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-medium transition ${
+                  isActive
+                    ? 'bg-blue-600 text-white'
+                    : 'text-slate-400 hover:bg-slate-800 hover:text-white'
+                }`
+              }
+            >
+              <Icon size={19} />
+              {name}
+            </NavLink>
+          ))}
+        </nav>
+
+        <div className="space-y-2 border-t border-slate-800 pt-5">
+          <button className="flex w-full items-center gap-3 rounded-lg px-3 py-3 text-sm text-slate-400 hover:bg-slate-800 hover:text-white">
+            <CircleHelp size={19} />
+            Help & Support
+          </button>
+
+          <button
+            onClick={handleLogout}
+            className="flex w-full items-center gap-3 rounded-lg px-3 py-3 text-sm text-slate-400 transition hover:bg-slate-800 hover:text-red-400"
+          >
+            <LogOut size={19} />
+            Log out
+          </button>
+
+          <div className="mt-4 flex items-center gap-3 rounded-lg bg-slate-800 p-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-600 font-semibold">
+              {initials}
+            </div>
+            <div className="min-w-0">
+              <p className="truncate text-sm font-semibold">
+                {user?.name || 'Guest User'}
+              </p>
+              <p className="text-xs text-slate-400">Free Plan</p>
+            </div>
           </div>
         </div>
-      </div>
-    </aside>
+      </aside>
+    </>
   )
 }
 
 export default Sidebar
-
-

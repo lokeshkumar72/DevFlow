@@ -1,4 +1,4 @@
-import { useState } from 'react'
+﻿import { useEffect, useState } from 'react'
 import {
   Plus,
   Search,
@@ -13,8 +13,10 @@ import useDebounce from '../hooks/useDebounce'
 import useTasks from '../hooks/useTasks'
 import type { Task } from '../types/task'
 import type { FormSubmitEvent, InputChangeEvent } from '../types/events'
+import { useSearchParams } from 'react-router-dom'
 
 function Tasks() {
+  const [searchParams] = useSearchParams()
   const {
     tasks,
     isLoading,
@@ -34,7 +36,8 @@ function Tasks() {
     priority: 'Medium' as Task['priority'],
     dueDate: '',
   })
-  const [search, setSearch] = useState('')
+  const [search, setSearch] = useState(() => searchParams.get('search') ?? '')
+
   const debouncedSearch = useDebounce(search, 500)
 
   const [statusFilter, setStatusFilter] = useState('All')
@@ -42,12 +45,21 @@ function Tasks() {
   const [categoryFilter, setCategoryFilter] = useState('All')
   const [sortBy, setSortBy] = useState('newest')
   const [currentPage, setCurrentPage] = useState(1)
+
+  useEffect(() => {
+    setSearch(searchParams.get('search') ?? '')
+    setCurrentPage(1)
+  }, [searchParams])
   const itemsPerPage = 5
 
   const filteredTasks = tasks.filter((task) => {
-    const matchesSearch = task.title
-      .toLowerCase()
-      .includes(debouncedSearch.toLowerCase())
+    const searchTerm = debouncedSearch.toLowerCase().trim()
+
+    const matchesSearch =
+      task.title.toLowerCase().includes(searchTerm) ||
+      task.category.toLowerCase().includes(searchTerm) ||
+      task.status.toLowerCase().includes(searchTerm) ||
+      task.priority.toLowerCase().includes(searchTerm)
 
     const matchesStatus =
       statusFilter === 'All' || task.status === statusFilter
@@ -556,6 +568,10 @@ function Tasks() {
 }
 
 export default Tasks
+
+
+
+
 
 
 

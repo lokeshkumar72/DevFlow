@@ -1,0 +1,110 @@
+﻿import { fireEvent, render, screen } from '@testing-library/react'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { MemoryRouter } from 'react-router-dom'
+import Tasks from './Tasks'
+
+const { mockUseTasks } = vi.hoisted(() => ({
+  mockUseTasks: vi.fn(),
+}))
+
+vi.mock('../hooks/useTasks', () => ({
+  default: () => mockUseTasks(),
+}))
+
+vi.mock('../hooks/useDebounce', () => ({
+  default: (value: string) => value,
+}))
+
+const sampleTasks = [
+  {
+    id: '1',
+    title: 'Build API',
+    category: 'Development',
+    status: 'In Progress',
+    priority: 'High',
+    dueDate: '2026-12-25',
+  },
+  {
+    id: '2',
+    title: 'Design Landing Page',
+    category: 'Design',
+    status: 'Pending',
+    priority: 'Medium',
+    dueDate: '2026-12-26',
+  },
+  {
+    id: '3',
+    title: 'Write Documentation',
+    category: 'Documentation',
+    status: 'Completed',
+    priority: 'Low',
+    dueDate: '2026-12-27',
+  },
+]
+
+describe('Tasks search', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+
+    mockUseTasks.mockReturnValue({
+      tasks: sampleTasks,
+      isLoading: false,
+      error: null,
+      fetchTasks: vi.fn(),
+      addTask: vi.fn(),
+      editTask: vi.fn(),
+      removeTask: vi.fn(),
+    })
+  })
+
+  const renderTasks = () =>
+    render(
+      <MemoryRouter>
+        <Tasks />
+      </MemoryRouter>,
+    )
+
+  it('searches tasks by title', () => {
+    renderTasks()
+
+    fireEvent.change(screen.getByPlaceholderText('Search tasks...'), {
+      target: { value: 'Build API' },
+    })
+
+    expect(screen.getByText('Build API')).toBeInTheDocument()
+    expect(screen.queryByText('Design Landing Page')).not.toBeInTheDocument()
+  })
+
+  it('searches tasks by category', () => {
+    renderTasks()
+
+    fireEvent.change(screen.getByPlaceholderText('Search tasks...'), {
+      target: { value: 'Design' },
+    })
+
+    expect(screen.getByText('Design Landing Page')).toBeInTheDocument()
+    expect(screen.queryByText('Build API')).not.toBeInTheDocument()
+  })
+
+  it('searches tasks by status', () => {
+    renderTasks()
+
+    fireEvent.change(screen.getByPlaceholderText('Search tasks...'), {
+      target: { value: 'Completed' },
+    })
+
+    expect(screen.getByText('Write Documentation')).toBeInTheDocument()
+    expect(screen.queryByText('Build API')).not.toBeInTheDocument()
+  })
+
+  it('searches tasks by priority', () => {
+    renderTasks()
+
+    fireEvent.change(screen.getByPlaceholderText('Search tasks...'), {
+      target: { value: 'High' },
+    })
+
+    expect(screen.getByText('Build API')).toBeInTheDocument()
+    expect(screen.queryByText('Design Landing Page')).not.toBeInTheDocument()
+  })
+})

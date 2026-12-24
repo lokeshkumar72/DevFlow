@@ -1,13 +1,19 @@
+﻿import { useState } from 'react'
 import { Bell, Menu, Search, LogOut } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
 
-function Navbar() {
+interface NavbarProps {
+  onMenuClick: () => void
+}
+
+function Navbar({ onMenuClick }: NavbarProps) {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
+  const [search, setSearch] = useState('')
 
-  const handleLogout = () => {
-    logout()
+  const handleLogout = async () => {
+    await logout()
     navigate('/')
   }
 
@@ -26,6 +32,7 @@ function Navbar() {
         <button
           className="rounded-lg p-2 text-slate-400 hover:bg-slate-800 lg:hidden"
           aria-label="Open menu"
+          onClick={onMenuClick}
         >
           <Menu size={22} />
         </button>
@@ -43,7 +50,14 @@ function Navbar() {
           <Search size={18} className="text-slate-400" />
           <input
             type="search"
-            placeholder="Search anything..."
+            placeholder="Search tasks..."
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter' && search.trim()) {
+                navigate(`/tasks?search=${encodeURIComponent(search.trim())}`)
+              }
+            }}
             className="w-44 bg-transparent text-sm text-white outline-none placeholder:text-slate-500"
           />
           <kbd className="rounded bg-slate-700 px-2 py-1 text-xs text-slate-400">
@@ -76,4 +90,7 @@ function Navbar() {
 }
 
 export default Navbar
+
+
+
 
