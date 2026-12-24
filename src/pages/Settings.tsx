@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
-import { User, Bell, Shield, Palette } from 'lucide-react'
+import { User, Bell, Shield, Palette, ArrowRight } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import Card from '../components/ui/Card'
 import useLocalStorage from '../hooks/useLocalStorage'
 import { useAuth } from '../hooks/useAuth'
@@ -130,23 +131,42 @@ function Settings() {
         title="Account & Security"
         description="Review your account settings."
       >
-        <div className="flex items-center gap-3">
-          <Shield className="text-emerald-400" size={22} />
-          <div>
-            <p className="text-sm font-medium text-white">
-              Account Security
-            </p>
-            <p className="text-xs text-slate-500">
-              Your account settings are protected.
-            </p>
-          </div>
-        </div>
+        <div className="space-y-4">
+          <Link
+            to="/account"
+            className="flex items-center justify-between rounded-lg border border-slate-700 bg-slate-900/50 p-4 transition hover:border-blue-500"
+          >
+            <div className="flex items-center gap-3">
+              <User className="text-blue-400" size={20} />
+              <div>
+                <p className="text-sm font-medium text-white">
+                  Account Settings
+                </p>
+                <p className="text-xs text-slate-500">
+                  View your personal account information.
+                </p>
+              </div>
+            </div>
+            <ArrowRight size={18} className="text-slate-400" />
+          </Link>
 
-        <div className="mt-5 border-t border-slate-800 pt-5">
-          <div className="flex items-center gap-3">
-            <User className="text-blue-400" size={20} />
-            <p className="text-sm text-slate-300">Personal account</p>
-          </div>
+          <Link
+            to="/security"
+            className="flex items-center justify-between rounded-lg border border-slate-700 bg-slate-900/50 p-4 transition hover:border-emerald-500"
+          >
+            <div className="flex items-center gap-3">
+              <Shield className="text-emerald-400" size={20} />
+              <div>
+                <p className="text-sm font-medium text-white">
+                  Account Security
+                </p>
+                <p className="text-xs text-slate-500">
+                  Manage your password and active sessions.
+                </p>
+              </div>
+            </div>
+            <ArrowRight size={18} className="text-slate-400" />
+          </Link>
         </div>
       </Card>
     </div>
@@ -154,4 +174,6 @@ function Settings() {
 }
 
 export default Settings
+
+
 

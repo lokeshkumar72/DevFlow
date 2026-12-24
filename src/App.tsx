@@ -7,6 +7,8 @@ import ComponentsDemo from './pages/ComponentsDemo'
 import Tasks from './pages/Tasks'
 import CalendarPage from './pages/Calendar'
 import Settings from './pages/Settings'
+import AccountSettings from './pages/AccountSettings'
+import AccountSecurity from './pages/AccountSecurity'
 import Login from './pages/auth/Login'
 import Signup from './pages/auth/Signup'
 import TodosApi from './pages/TodosApi'
@@ -24,6 +26,8 @@ function App() {
           <Route path="/tasks" element={<Tasks />} />
           <Route path="/calendar" element={<CalendarPage />} />
           <Route path="/settings" element={<Settings />} />
+          <Route path="/account" element={<AccountSettings />} />
+          <Route path="/security" element={<AccountSecurity />} />
           <Route path="/components-demo" element={<ComponentsDemo />} />
           <Route path="/todos-api" element={<TodosApi />} />
         </Route>
@@ -35,3 +39,6 @@ function App() {
 }
 
 export default App
+
+
+

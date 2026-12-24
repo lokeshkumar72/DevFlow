@@ -7,6 +7,16 @@ export interface AuthUser {
   createdAt?: string
 }
 
+export interface AuthSession {
+  id: string
+  userAgent: string
+  ipAddress: string
+  createdAt: string
+  lastUsedAt: string
+  expiresAt: string
+  current: boolean
+}
+
 interface AuthResponse<T> {
   success: boolean
   message?: string
@@ -24,6 +34,14 @@ interface RefreshResponse {
 
 interface ProfileResponse {
   user: AuthUser
+}
+
+interface SessionsResponse {
+  sessions: AuthSession[]
+}
+
+interface SessionActionResponse {
+  revokedSessions?: number
 }
 
 const authService = {
@@ -64,6 +82,37 @@ const authService = {
     )
 
     return response.data.data.user
+  },
+
+  async getSessions() {
+    const response = await api.get<AuthResponse<SessionsResponse>>(
+      '/auth/sessions',
+    )
+
+    return response.data.data.sessions
+  },
+
+  async revokeSession(sessionId: string) {
+    await api.delete(`/auth/sessions/${sessionId}`)
+  },
+
+  async logoutOtherSessions() {
+    const response = await api.post<
+      AuthResponse<SessionActionResponse>
+    >('/auth/logout-others')
+
+    return response.data.data
+  },
+
+  async changePassword(currentPassword: string, newPassword: string) {
+    const response = await api.post<
+      AuthResponse<SessionActionResponse>
+    >('/auth/change-password', {
+      currentPassword,
+      newPassword,
+    })
+
+    return response.data
   },
 
   async logout(accessToken: string) {
