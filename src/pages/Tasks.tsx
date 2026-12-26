@@ -29,6 +29,8 @@ function Tasks() {
 
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [isSaving, setIsSaving] = useState(false)
+  const [selectedTaskId, setSelectedTaskId] = useState<string | null>(null)
+  const [isDeleting, setIsDeleting] = useState(false)
   const [editingTaskId, setEditingTaskId] = useState<string | null>(null)
   const [formData, setFormData] = useState({
     title: '',
@@ -144,18 +146,23 @@ function Tasks() {
 
     setIsModalOpen(true)
   }
-  const handleDeleteTask = async (taskId: string) => {
-    const shouldDelete = window.confirm(
-      'Are you sure you want to delete this task?',
-    )
+  const handleDeleteTask = (taskId: string) => {
+    setSelectedTaskId(taskId)
+  }
 
-    if (!shouldDelete) return
+  const handleConfirmDelete = async () => {
+    if (!selectedTaskId || isDeleting) return
+
+    setIsDeleting(true)
 
     try {
-      await removeTask(taskId)
+      await removeTask(selectedTaskId)
+      setSelectedTaskId(null)
     } catch (error) {
       console.error('Failed to delete task:', error)
       window.alert('Unable to delete task. Please try again.')
+    } finally {
+      setIsDeleting(false)
     }
   }
   const handleToggleComplete = async (taskId: string) => {
@@ -568,27 +575,45 @@ function Tasks() {
           </div>
         </form>
       </Modal>
+
+      <Modal
+        isOpen={selectedTaskId !== null}
+        onClose={() => {
+          if (!isDeleting) setSelectedTaskId(null)
+        }}
+        title="Delete Task"
+      >
+        <div className="space-y-5">
+          <p className="text-sm text-slate-300">
+            Are you sure you want to delete
+            <span className="font-semibold text-white">
+              {' '}{tasks.find((task) => task.id === selectedTaskId)?.title ?? 'this task'}
+            </span>?
+            This action cannot be undone.
+          </p>
+
+          <div className="flex justify-end gap-3">
+            <Button
+              type="button"
+              variant="outline"
+              disabled={isDeleting}
+              onClick={() => setSelectedTaskId(null)}
+            >
+              Cancel
+            </Button>
+            <Button
+              type="button"
+              variant="danger"
+              disabled={isDeleting || !selectedTaskId}
+              onClick={handleConfirmDelete}
+            >
+              {isDeleting ? 'Deleting...' : 'Delete Task'}
+            </Button>
+          </div>
+        </div>
+      </Modal>
     </div>
   )
 }
 
 export default Tasks
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
