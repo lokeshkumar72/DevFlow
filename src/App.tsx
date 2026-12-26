@@ -12,6 +12,7 @@ import AccountSecurity from './pages/AccountSecurity'
 import Login from './pages/auth/Login'
 import Signup from './pages/auth/Signup'
 import TodosApi from './pages/TodosApi'
+import HelpSupport from './pages/HelpSupport'
 
 function App() {
   return (
@@ -30,6 +31,7 @@ function App() {
           <Route path="/security" element={<AccountSecurity />} />
           <Route path="/components-demo" element={<ComponentsDemo />} />
           <Route path="/todos-api" element={<TodosApi />} />
+          <Route path="/help-support" element={<HelpSupport />} />
         </Route>
       </Route>
 
@@ -39,6 +41,3 @@ function App() {
 }
 
 export default App
-
-
-

@@ -1,14 +1,18 @@
-﻿import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
-import { MemoryRouter } from 'react-router-dom'
+import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import Sidebar from './Sidebar'
+
+const { mockLogout } = vi.hoisted(() => ({
+  mockLogout: vi.fn(),
+}))
 
 vi.mock('../hooks/useAuth', () => ({
   useAuth: () => ({
     user: {
       name: 'Lokesh Kumar Singh',
     },
-    logout: vi.fn(),
+    logout: mockLogout,
   }),
 }))
 
@@ -51,5 +55,49 @@ describe('Sidebar', () => {
 
     expect(onClose).toHaveBeenCalledTimes(1)
   })
-})
 
+  it('navigates to Help & Support when clicked', async () => {
+    const onClose = vi.fn()
+
+    render(
+      <MemoryRouter initialEntries={['/dashboard']}>
+        <Routes>
+          <Route
+            path="/dashboard"
+            element={<Sidebar isOpen={true} onClose={onClose} />}
+          />
+          <Route
+            path="/help-support"
+            element={<p>Help Support page</p>}
+          />
+        </Routes>
+      </MemoryRouter>,
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: /help & support/i }))
+
+    expect(await screen.findByText('Help Support page')).toBeInTheDocument()
+    expect(onClose).toHaveBeenCalledTimes(1)
+  })
+
+  it('logs out and redirects to the welcome page', async () => {
+    mockLogout.mockResolvedValueOnce(undefined)
+
+    render(
+      <MemoryRouter initialEntries={['/dashboard']}>
+        <Routes>
+          <Route
+            path="/dashboard"
+            element={<Sidebar isOpen={true} onClose={vi.fn()} />}
+          />
+          <Route path="/" element={<p>Welcome page</p>} />
+        </Routes>
+      </MemoryRouter>,
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: /log out/i }))
+
+    expect(mockLogout).toHaveBeenCalledTimes(1)
+    expect(await screen.findByText('Welcome page')).toBeInTheDocument()
+  })
+})

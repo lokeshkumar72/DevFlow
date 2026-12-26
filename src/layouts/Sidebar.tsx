@@ -1,4 +1,4 @@
-﻿import { NavLink, useNavigate } from 'react-router-dom'
+import { NavLink, useNavigate } from 'react-router-dom'
 import {
   LayoutDashboard,
   CheckSquare,
@@ -103,7 +103,7 @@ function Sidebar({ isOpen, onClose }: SidebarProps) {
         </nav>
 
         <div className="space-y-2 border-t border-slate-800 pt-5">
-          <button className="flex w-full items-center gap-3 rounded-lg px-3 py-3 text-sm text-slate-400 hover:bg-slate-800 hover:text-white">
+          <button type="button" onClick={() => { navigate('/help-support'); onClose() }} className="flex w-full items-center gap-3 rounded-lg px-3 py-3 text-sm text-slate-400 hover:bg-slate-800 hover:text-white">
             <CircleHelp size={19} />
             Help & Support
           </button>
