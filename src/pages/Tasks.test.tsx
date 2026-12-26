@@ -162,4 +162,21 @@ describe('Tasks search', () => {
     expect(removeTask).toHaveBeenCalledWith('1')
     expect(removeTask).toHaveBeenCalledWith('2')
   })
+
+  it('updates the status of multiple selected tasks together', async () => {
+    renderTasks()
+
+    const editTask = mockUseTasks.mock.results[0].value.editTask
+
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Select Build API' }))
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Select Design Landing Page' }))
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Set Completed' }))
+    })
+
+    expect(editTask).toHaveBeenCalledTimes(2)
+    expect(editTask).toHaveBeenCalledWith('1', { status: 'Completed' })
+    expect(editTask).toHaveBeenCalledWith('2', { status: 'Completed' })
+  })
 })

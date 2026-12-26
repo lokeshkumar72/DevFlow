@@ -203,6 +203,23 @@ function Tasks() {
     }
   }
 
+  const handleBulkStatusUpdate = async (
+    status: Task['status'],
+  ) => {
+    if (selectedTaskIds.length === 0) return
+
+    try {
+      await Promise.all(
+        selectedTaskIds.map((taskId) => editTask(taskId, { status })),
+      )
+
+      showToast(`${selectedTaskIds.length} tasks updated successfully.`)
+      setSelectedTaskIds([])
+    } catch (error) {
+      console.error('Failed to update selected tasks:', error)
+      showToast('Unable to update all selected tasks.', 'error')
+    }
+  }
   const handleToggleComplete = async (taskId: string) => {
     const task = tasks.find((item) => item.id === taskId)
 
@@ -381,6 +398,28 @@ function Tasks() {
             </select>
           </div>
           <div className="flex flex-wrap justify-end gap-2 sm:col-span-2 lg:col-span-4">
+            {selectedTaskIds.length > 0 && (
+              <>
+                <Button
+                  variant="outline"
+                  onClick={() => handleBulkStatusUpdate('Pending')}
+                >
+                  Set Pending
+                </Button>
+                <Button
+                  variant="outline"
+                  onClick={() => handleBulkStatusUpdate('In Progress')}
+                >
+                  Set In Progress
+                </Button>
+                <Button
+                  variant="outline"
+                  onClick={() => handleBulkStatusUpdate('Completed')}
+                >
+                  Set Completed
+                </Button>
+              </>
+            )}
             {selectedTaskIds.length > 0 && (
               <Button
                 variant="danger"
