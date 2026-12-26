@@ -138,6 +138,83 @@ describe('Tasks search', () => {
     expect(screen.getByText('Write Documentation')).toBeInTheDocument()
   })
 
+  it('filters tasks by selected category', () => {
+    renderTasks()
+
+    const categoryFilter = screen.getAllByRole('combobox')[2]
+
+    fireEvent.change(categoryFilter, {
+      target: { value: 'Development' },
+    })
+
+    expect(screen.getByText('Build API')).toBeInTheDocument()
+    expect(screen.queryByText('Design Landing Page')).not.toBeInTheDocument()
+    expect(screen.queryByText('Write Documentation')).not.toBeInTheDocument()
+  })
+  it('creates a task with the selected category', async () => {
+    renderTasks()
+
+    const addTask = mockUseTasks.mock.results[0].value.addTask
+
+    fireEvent.click(screen.getByRole('button', { name: 'Add Task' }))
+
+    fireEvent.change(screen.getByPlaceholderText('Enter task title'), {
+      target: { value: 'Learn TypeScript' },
+    })
+
+    const selects = screen.getAllByRole('combobox')
+
+    fireEvent.change(selects[4], {
+      target: { value: 'Learning' },
+    })
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Create Task' }))
+    })
+
+    expect(addTask).toHaveBeenCalledWith({
+      title: 'Learn TypeScript',
+      category: 'Learning',
+      status: 'Pending',
+      priority: 'Medium',
+      dueDate: '',
+    })
+  })
+  it('updates a task category when editing a task', async () => {
+    renderTasks()
+
+    const editTask = mockUseTasks.mock.results[0].value.editTask
+
+    const taskTitle = screen.getByText('Build API')
+    const taskCard = taskTitle.closest('.rounded-lg.border')
+
+    expect(taskCard).not.toBeNull()
+
+    const buttons = taskCard!.querySelectorAll('button')
+    fireEvent.click(buttons[0])
+
+    const categorySelect = screen.getAllByRole('combobox').find(
+      (select) => (select as HTMLSelectElement).value === 'Development',
+    )
+
+    expect(categorySelect).toBeDefined()
+
+    fireEvent.change(categorySelect!, {
+      target: { value: 'Personal' },
+    })
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Update Task' }))
+    })
+
+    expect(editTask).toHaveBeenCalledWith(
+      '1',
+      expect.objectContaining({
+        title: 'Build API',
+        category: 'Personal',
+      }),
+    )
+  })
   it('selects multiple tasks and deletes them together', async () => {
     renderTasks()
 
