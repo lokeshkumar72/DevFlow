@@ -14,8 +14,10 @@ export interface AuthContextType {
   isLoading: boolean
   login: (email: string, password: string) => Promise<void>
   logout: () => Promise<void>
+  updateUser: (updatedUser: User) => void
 }
 
 export const AuthContext = createContext<AuthContextType | undefined>(
   undefined,
 )
+

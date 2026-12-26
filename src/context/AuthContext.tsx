@@ -63,6 +63,10 @@ export function AuthProvider({ children }: AuthProviderProps) {
     void restoreSession()
   }, [])
 
+  const updateUser = (updatedUser: User) => {
+    setUser(updatedUser)
+  }
+
   const login = async (email: string, password: string) => {
     const response = await authService.login(email, password)
 
@@ -92,10 +96,14 @@ export function AuthProvider({ children }: AuthProviderProps) {
         isLoading,
         login,
         logout,
+        updateUser,
       }}
     >
       {children}
     </AuthContext.Provider>
   )
 }
+
+
+
 

@@ -84,6 +84,15 @@ const authService = {
     return response.data.data.user
   },
 
+  async updateProfile(name: string) {
+    const response = await api.put<AuthResponse<ProfileResponse>>(
+      '/users/profile',
+      { name },
+    )
+
+    return response.data.data.user
+  },
+
   async getSessions() {
     const response = await api.get<AuthResponse<SessionsResponse>>(
       '/auth/sessions',
@@ -129,3 +138,4 @@ const authService = {
 }
 
 export default authService
+
