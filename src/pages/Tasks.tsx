@@ -1,4 +1,4 @@
-﻿import { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
   Plus,
   Search,
@@ -28,6 +28,7 @@ function Tasks() {
   } = useTasks()
 
   const [isModalOpen, setIsModalOpen] = useState(false)
+  const [isSaving, setIsSaving] = useState(false)
   const [editingTaskId, setEditingTaskId] = useState<string | null>(null)
   const [formData, setFormData] = useState({
     title: '',
@@ -175,13 +176,15 @@ function Tasks() {
   const handleAddTask = async (event: FormSubmitEvent) => {
     event.preventDefault()
 
-    if (!formData.title.trim()) return
+    if (!formData.title.trim() || isSaving) return
 
     const taskData = {
       ...formData,
       title: formData.title.trim(),
       dueDate: formData.dueDate,
     }
+
+    setIsSaving(true)
 
     try {
       if (editingTaskId) {
@@ -203,6 +206,8 @@ function Tasks() {
     } catch (error) {
       console.error('Failed to save task:', error)
       window.alert('Unable to save task. Please try again.')
+    } finally {
+      setIsSaving(false)
     }
   }
   return (
@@ -559,7 +564,7 @@ function Tasks() {
             >
               Cancel
             </Button>
-            <Button type="submit">{editingTaskId ? "Update Task" : "Create Task"}</Button>
+            <Button type="submit" disabled={isSaving}>{isSaving ? "Saving..." : editingTaskId ? "Update Task" : "Create Task"}</Button>
           </div>
         </form>
       </Modal>
@@ -568,6 +573,10 @@ function Tasks() {
 }
 
 export default Tasks
+
+
+
+
 
 
 
