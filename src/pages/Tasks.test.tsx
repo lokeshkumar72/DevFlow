@@ -110,4 +110,31 @@ describe('Tasks search', () => {
     expect(screen.getByText('Build API')).toBeInTheDocument()
     expect(screen.queryByText('Design Landing Page')).not.toBeInTheDocument()
   })
+
+  it('clears search and resets all filters', () => {
+    renderTasks()
+
+    fireEvent.change(screen.getByPlaceholderText('Search tasks...'), {
+      target: { value: 'Build API' },
+    })
+
+    const filters = screen.getAllByRole('combobox')
+
+    fireEvent.change(filters[0], { target: { value: 'In Progress' } })
+    fireEvent.change(filters[1], { target: { value: 'High' } })
+    fireEvent.change(filters[2], { target: { value: 'Development' } })
+    fireEvent.change(filters[3], { target: { value: 'priority' } })
+
+    fireEvent.click(screen.getByRole('button', { name: 'Clear Filters' }))
+
+    expect(screen.getByPlaceholderText('Search tasks...')).toHaveValue('')
+    expect(filters[0]).toHaveValue('All')
+    expect(filters[1]).toHaveValue('All')
+    expect(filters[2]).toHaveValue('All')
+    expect(filters[3]).toHaveValue('newest')
+
+    expect(screen.getByText('Build API')).toBeInTheDocument()
+    expect(screen.getByText('Design Landing Page')).toBeInTheDocument()
+    expect(screen.getByText('Write Documentation')).toBeInTheDocument()
+  })
 })

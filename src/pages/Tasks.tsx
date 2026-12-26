@@ -45,6 +45,15 @@ function Tasks() {
 
   const debouncedSearch = useDebounce(search, 500)
 
+  const clearFilters = () => {
+    setSearch('')
+    setStatusFilter('All')
+    setPriorityFilter('All')
+    setCategoryFilter('All')
+    setSortBy('newest')
+    setCurrentPage(1)
+  }
+
   const [statusFilter, setStatusFilter] = useState('All')
   const [priorityFilter, setPriorityFilter] = useState('All')
   const [categoryFilter, setCategoryFilter] = useState('All')
@@ -344,6 +353,11 @@ function Tasks() {
               <option value="priority">Priority (High-Low)</option>
               <option value="dueDate">Due Date (Earliest)</option>
             </select>
+          </div>
+          <div className="flex justify-end sm:col-span-2 lg:col-span-4">
+            <Button variant="outline" onClick={clearFilters}>
+              Clear Filters
+            </Button>
           </div>
         </div>
 
