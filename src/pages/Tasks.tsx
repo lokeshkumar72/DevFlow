@@ -11,11 +11,13 @@ import Button from '../components/ui/Button'
 import Modal from '../components/ui/Modal'
 import useDebounce from '../hooks/useDebounce'
 import useTasks from '../hooks/useTasks'
+import { useToast } from '../context/ToastContext'
 import type { Task } from '../types/task'
 import type { FormSubmitEvent, InputChangeEvent } from '../types/events'
 import { useSearchParams } from 'react-router-dom'
 
 function Tasks() {
+  const { showToast } = useToast()
   const [searchParams] = useSearchParams()
   const {
     tasks,
@@ -157,10 +159,11 @@ function Tasks() {
 
     try {
       await removeTask(selectedTaskId)
+      showToast('Task deleted successfully.')
       setSelectedTaskId(null)
     } catch (error) {
       console.error('Failed to delete task:', error)
-      window.alert('Unable to delete task. Please try again.')
+      showToast('Unable to delete task. Please try again.', 'error')
     } finally {
       setIsDeleting(false)
     }
@@ -175,9 +178,10 @@ function Tasks() {
 
     try {
       await editTask(taskId, { status: updatedStatus })
+      showToast(updatedStatus === 'Completed' ? 'Task completed successfully.' : 'Task reopened successfully.')
     } catch (error) {
       console.error('Failed to update task:', error)
-      window.alert('Unable to update task. Please try again.')
+      showToast('Unable to update task. Please try again.', 'error')
     }
   }
   const handleAddTask = async (event: FormSubmitEvent) => {
@@ -196,8 +200,10 @@ function Tasks() {
     try {
       if (editingTaskId) {
         await editTask(editingTaskId, taskData)
+        showToast('Task updated successfully.')
       } else {
         await addTask(taskData)
+        showToast('Task created successfully.')
       }
 
       setFormData({
@@ -212,7 +218,7 @@ function Tasks() {
       setIsModalOpen(false)
     } catch (error) {
       console.error('Failed to save task:', error)
-      window.alert('Unable to save task. Please try again.')
+      showToast('Unable to save task. Please try again.', 'error')
     } finally {
       setIsSaving(false)
     }
