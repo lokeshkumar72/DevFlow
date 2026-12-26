@@ -151,6 +151,35 @@ describe('Tasks search', () => {
     expect(screen.queryByText('Design Landing Page')).not.toBeInTheDocument()
     expect(screen.queryByText('Write Documentation')).not.toBeInTheDocument()
   })
+  it('filters tasks by the Testing category', () => {
+    mockUseTasks.mockReturnValue({
+      ...mockUseTasks(),
+      tasks: [
+        ...sampleTasks,
+        {
+          id: '4',
+          title: 'Write Unit Tests',
+          category: 'Testing',
+          status: 'Pending',
+          priority: 'High',
+          dueDate: '2026-12-28',
+        },
+      ],
+    })
+
+    renderTasks()
+
+    const categoryFilter = screen.getAllByRole('combobox')[2]
+
+    fireEvent.change(categoryFilter, {
+      target: { value: 'Testing' },
+    })
+
+    expect(screen.getByText('Write Unit Tests')).toBeInTheDocument()
+    expect(screen.queryByText('Build API')).not.toBeInTheDocument()
+    expect(screen.queryByText('Design Landing Page')).not.toBeInTheDocument()
+    expect(screen.queryByText('Write Documentation')).not.toBeInTheDocument()
+  })
   it('creates a task with the selected category', async () => {
     renderTasks()
 
@@ -255,5 +284,34 @@ describe('Tasks search', () => {
     expect(editTask).toHaveBeenCalledTimes(2)
     expect(editTask).toHaveBeenCalledWith('1', { status: 'Completed' })
     expect(editTask).toHaveBeenCalledWith('2', { status: 'Completed' })
+  })
+  it('creates a task with the Testing category', async () => {
+    renderTasks()
+
+    const addTask = mockUseTasks.mock.results[0].value.addTask
+
+    fireEvent.click(screen.getByRole('button', { name: 'Add Task' }))
+
+    fireEvent.change(screen.getByPlaceholderText('Enter task title'), {
+      target: { value: 'Write Unit Tests' },
+    })
+
+    const selects = screen.getAllByRole('combobox')
+
+    fireEvent.change(selects[4], {
+      target: { value: 'Testing' },
+    })
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Create Task' }))
+    })
+
+    expect(addTask).toHaveBeenCalledWith({
+      title: 'Write Unit Tests',
+      category: 'Testing',
+      status: 'Pending',
+      priority: 'Medium',
+      dueDate: '',
+    })
   })
 })

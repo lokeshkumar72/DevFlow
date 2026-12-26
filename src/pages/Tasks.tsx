@@ -598,6 +598,7 @@ function Tasks() {
               <option>Design</option>
               <option>Documentation</option>
               <option>Personal</option>
+              <option>Testing</option>
             </select>
           </div>
 
