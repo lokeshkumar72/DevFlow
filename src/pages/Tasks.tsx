@@ -33,6 +33,7 @@ function Tasks() {
   const [isSaving, setIsSaving] = useState(false)
   const [selectedTaskId, setSelectedTaskId] = useState<string | null>(null)
   const [isDeleting, setIsDeleting] = useState(false)
+  const [selectedTaskIds, setSelectedTaskIds] = useState<string[]>([])
   const [editingTaskId, setEditingTaskId] = useState<string | null>(null)
   const [formData, setFormData] = useState({
     title: '',
@@ -157,6 +158,14 @@ function Tasks() {
 
     setIsModalOpen(true)
   }
+  const handleSelectTask = (taskId: string) => {
+    setSelectedTaskIds((previous) =>
+      previous.includes(taskId)
+        ? previous.filter((id) => id !== taskId)
+        : [...previous, taskId],
+    )
+  }
+
   const handleDeleteTask = (taskId: string) => {
     setSelectedTaskId(taskId)
   }
@@ -177,6 +186,23 @@ function Tasks() {
       setIsDeleting(false)
     }
   }
+  const handleBulkDelete = async () => {
+    if (selectedTaskIds.length === 0 || isDeleting) return
+
+    setIsDeleting(true)
+
+    try {
+      await Promise.all(selectedTaskIds.map((taskId) => removeTask(taskId)))
+      showToast(`${selectedTaskIds.length} tasks deleted successfully.`)
+      setSelectedTaskIds([])
+    } catch (error) {
+      console.error('Failed to delete selected tasks:', error)
+      showToast('Unable to delete all selected tasks.', 'error')
+    } finally {
+      setIsDeleting(false)
+    }
+  }
+
   const handleToggleComplete = async (taskId: string) => {
     const task = tasks.find((item) => item.id === taskId)
 
@@ -354,7 +380,17 @@ function Tasks() {
               <option value="dueDate">Due Date (Earliest)</option>
             </select>
           </div>
-          <div className="flex justify-end sm:col-span-2 lg:col-span-4">
+          <div className="flex flex-wrap justify-end gap-2 sm:col-span-2 lg:col-span-4">
+            {selectedTaskIds.length > 0 && (
+              <Button
+                variant="danger"
+                onClick={handleBulkDelete}
+                disabled={isDeleting}
+              >
+                <Trash2 size={15} className="mr-2" />
+                {isDeleting ? 'Deleting...' : `Delete Selected (${selectedTaskIds.length})`}
+              </Button>
+            )}
             <Button variant="outline" onClick={clearFilters}>
               Clear Filters
             </Button>
@@ -368,11 +404,20 @@ function Tasks() {
                 key={task.id}
                 className="flex flex-col justify-between gap-4 rounded-lg border border-slate-800 p-4 sm:flex-row sm:items-center"
               >
-                <div>
-                  <h4 className="font-medium text-white">{task.title}</h4>
-                  <p className="mt-1 text-xs text-slate-500">
-                    {task.category}
-                  </p>
+                <div className="flex items-start gap-3">
+                  <input
+                    type="checkbox"
+                    aria-label={`Select ${task.title}`}
+                    checked={selectedTaskIds.includes(task.id)}
+                    onChange={() => handleSelectTask(task.id)}
+                    className="mt-1 h-4 w-4 accent-blue-500"
+                  />
+                  <div>
+                    <h4 className="font-medium text-white">{task.title}</h4>
+                    <p className="mt-1 text-xs text-slate-500">
+                      {task.category}
+                    </p>
+                  </div>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-3">

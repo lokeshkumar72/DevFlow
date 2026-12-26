@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { MemoryRouter } from 'react-router-dom'
 import Tasks from './Tasks'
@@ -136,5 +136,30 @@ describe('Tasks search', () => {
     expect(screen.getByText('Build API')).toBeInTheDocument()
     expect(screen.getByText('Design Landing Page')).toBeInTheDocument()
     expect(screen.getByText('Write Documentation')).toBeInTheDocument()
+  })
+
+  it('selects multiple tasks and deletes them together', async () => {
+    renderTasks()
+
+    const removeTask = mockUseTasks.mock.results[0].value.removeTask
+
+    expect(
+      screen.queryByRole('button', { name: /Delete Selected/ }),
+    ).not.toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Select Build API' }))
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Select Design Landing Page' }))
+
+    const deleteButton = screen.getByRole('button', {
+      name: 'Delete Selected (2)',
+    })
+
+    await act(async () => {
+      fireEvent.click(deleteButton)
+    })
+
+    expect(removeTask).toHaveBeenCalledTimes(2)
+    expect(removeTask).toHaveBeenCalledWith('1')
+    expect(removeTask).toHaveBeenCalledWith('2')
   })
 })
