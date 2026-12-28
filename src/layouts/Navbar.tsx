@@ -50,7 +50,7 @@ function Navbar({ onMenuClick }: NavbarProps) {
 
   return (
     <header className="relative z-20 flex h-20 items-center justify-between border-b border-slate-800 bg-slate-900 px-6 text-slate-100">
-      <div className="flex items-center gap-4">
+      <div className="flex items-center gap-2 sm:gap-4">
         <button
           className="rounded-lg p-2 text-slate-400 hover:bg-slate-800 lg:hidden"
           aria-label="Open menu"
@@ -60,14 +60,14 @@ function Navbar({ onMenuClick }: NavbarProps) {
         </button>
 
         <div>
-          <h1 className="text-xl font-semibold">Dashboard</h1>
+          <h1 className="text-lg font-semibold sm:text-xl">Dashboard</h1>
           <p className="hidden text-sm text-slate-400 sm:block">
             Welcome back, {user?.name || 'User'}! Here's your productivity overview.
           </p>
         </div>
       </div>
 
-      <div className="flex items-center gap-4">
+      <div className="flex items-center gap-2 sm:gap-4">
         <div className="hidden items-center gap-2 rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 md:flex">
           <Search size={18} className="text-slate-400" />
           <input
@@ -104,7 +104,7 @@ function Navbar({ onMenuClick }: NavbarProps) {
           </button>
 
           {isNotificationsOpen && (
-            <div className="absolute right-0 top-12 z-50 w-[min(360px,calc(100vw-2rem))] overflow-hidden rounded-xl border border-slate-700 bg-slate-900 shadow-2xl">
+            <div className="fixed right-4 top-20 z-50 w-[min(360px,calc(100vw-2rem))] overflow-hidden rounded-xl border border-slate-700 bg-slate-900 shadow-2xl md:absolute md:right-0 md:top-12">
               <div className="flex items-center justify-between border-b border-slate-800 px-4 py-3">
                 <div>
                   <h2 className="font-semibold text-white">Notifications</h2>
@@ -216,7 +216,7 @@ function Navbar({ onMenuClick }: NavbarProps) {
 
         <button
           onClick={handleLogout}
-          className="flex items-center gap-2 rounded-lg border border-slate-700 px-3 py-2 text-sm text-slate-300 transition hover:border-red-500 hover:bg-red-500/10 hover:text-red-400"
+          className="hidden items-center gap-2 rounded-lg border border-slate-700 px-3 py-2 text-sm text-slate-300 transition hover:border-red-500 hover:bg-red-500/10 hover:text-red-400 sm:flex"
         >
           <LogOut size={17} />
           <span className="hidden sm:inline">Logout</span>
