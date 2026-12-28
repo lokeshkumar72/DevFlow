@@ -5,6 +5,7 @@ import {
   CalendarDays,
   Trash2,
   Pencil,
+  Eye,
 } from 'lucide-react'
 import Card from '../components/ui/Card'
 import Button from '../components/ui/Button'
@@ -14,7 +15,7 @@ import useTasks from '../hooks/useTasks'
 import { useToast } from '../context/ToastContext'
 import type { Task } from '../types/task'
 import type { FormSubmitEvent, InputChangeEvent } from '../types/events'
-import { useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 
 function Tasks() {
   const { showToast } = useToast()
@@ -488,6 +489,14 @@ function Tasks() {
                     <CalendarDays size={15} />
                     {task.dueDate}
                   </span>
+
+                  <Link
+                    to={`/tasks/${task.id}`}
+                    className="inline-flex items-center gap-2 rounded-lg border border-slate-700 px-3 py-2 text-sm text-slate-300 transition hover:border-blue-500 hover:text-blue-400"
+                  >
+                    <Eye size={15} />
+                    Details
+                  </Link>
 
                   <Button
                     size="sm"

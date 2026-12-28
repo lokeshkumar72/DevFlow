@@ -52,6 +52,32 @@ router.post("/", async (req, res) => {
   }
 });
 
+// GET a single task belonging to the logged-in user
+router.get("/:id", async (req, res) => {
+  try {
+    const task = await Task.findOne({
+      _id: req.params.id,
+      user: req.user.id,
+    });
+
+    if (!task) {
+      return res.status(404).json({
+        success: false,
+        message: "Task not found",
+      });
+    }
+
+    res.status(200).json({
+      success: true,
+      data: task,
+    });
+  } catch (error) {
+    res.status(400).json({
+      success: false,
+      message: error.message,
+    });
+  }
+});
 // UPDATE task
 router.put("/:id", async (req, res) => {
   try {

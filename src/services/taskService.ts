@@ -1,4 +1,4 @@
-﻿import api from './api'
+import api from './api'
 import type { Task } from '../types/task'
 import type { ApiResponse } from '../types/api'
 import type {
@@ -25,6 +25,11 @@ export const getTasks = async (): Promise<Task[]> => {
   return response.data.data.map(mapTask)
 }
 
+export const getTaskById = async (id: string): Promise<Task> => {
+  const response = await api.get<ApiResponse<MongoTask>>(`/tasks/${id}`)
+
+  return mapTask(response.data.data)
+}
 export const createTask = async (
   task: CreateTaskInput,
 ): Promise<Task> => {
