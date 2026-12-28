@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { MemoryRouter } from 'react-router-dom'
+import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import Navbar from './Navbar'
 
 const { mockLogout } = vi.hoisted(() => ({
@@ -147,5 +147,20 @@ describe('Navbar', () => {
 
     expect(screen.getByText('Notifications are turned off')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Open Settings' })).toBeInTheDocument()
+  })
+
+  it('navigates to the profile page when the avatar is clicked', () => {
+    render(
+      <MemoryRouter initialEntries={['/dashboard']}>
+        <Navbar onMenuClick={vi.fn()} />
+        <Routes>
+          <Route path="/dashboard" element={<div>Dashboard Page</div>} />
+          <Route path="/account" element={<div>My Profile Page</div>} />
+        </Routes>
+      </MemoryRouter>,
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: 'Open profile' }))
+    expect(screen.getByText('My Profile Page')).toBeInTheDocument()
   })
 })

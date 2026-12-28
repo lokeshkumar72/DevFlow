@@ -204,9 +204,15 @@ function Navbar({ onMenuClick }: NavbarProps) {
           )}
         </div>
 
-        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-600 font-semibold text-white">
+        <button
+          type="button"
+          aria-label="Open profile"
+          title="My Profile"
+          onClick={() => navigate('/account')}
+          className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-600 font-semibold text-white transition hover:bg-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:ring-offset-2 focus:ring-offset-slate-900"
+        >
           {initials}
-        </div>
+        </button>
 
         <button
           onClick={handleLogout}
