@@ -1,4 +1,4 @@
-﻿import { render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import Dashboard from './Dashboard'
 import { getTasks } from '../services/taskService'
@@ -63,9 +63,9 @@ describe('Dashboard', () => {
 
     expect(await screen.findByText('Total Tasks')).toBeInTheDocument()
     expect(screen.getByText('4')).toBeInTheDocument()
-    expect(screen.getByText('Completed')).toBeInTheDocument()
-    expect(screen.getByText('In Progress')).toBeInTheDocument()
-    expect(screen.getByText('Pending')).toBeInTheDocument()
+    expect(screen.getAllByText('Completed').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('In Progress').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('Pending').length).toBeGreaterThan(0)
 
     expect(screen.getByText('2 of 4 tasks completed')).toBeInTheDocument()
   })
@@ -119,3 +119,4 @@ describe('Dashboard', () => {
     })
   })
 })
+

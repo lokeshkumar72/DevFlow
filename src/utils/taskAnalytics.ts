@@ -1,0 +1,66 @@
+import type { Task, TaskPriority, TaskStatus } from '../types/task'
+
+export interface TaskAnalytics {
+  status: Record<TaskStatus, number>
+  priority: Record<TaskPriority, number>
+  weeklyActivity: {
+    day: string
+    date: string
+    count: number
+  }[]
+}
+
+export function calculateTaskAnalytics(
+  tasks: Task[],
+  now: Date = new Date(),
+): TaskAnalytics {
+  const status: Record<TaskStatus, number> = {
+    Pending: 0,
+    'In Progress': 0,
+    Completed: 0,
+  }
+
+  const priority: Record<TaskPriority, number> = {
+    Low: 0,
+    Medium: 0,
+    High: 0,
+  }
+
+  tasks.forEach((task) => {
+    status[task.status] += 1
+    priority[task.priority] += 1
+  })
+
+  const weeklyActivity = Array.from({ length: 7 }, (_, index) => {
+    const date = new Date(now)
+    date.setDate(now.getDate() - (6 - index))
+
+    const dateKey = [
+      date.getFullYear(),
+      String(date.getMonth() + 1).padStart(2, '0'),
+      String(date.getDate()).padStart(2, '0'),
+    ].join('-')
+
+    return {
+      day: date.toLocaleDateString('en-US', { weekday: 'short' }),
+      date: dateKey,
+      count: tasks.filter((task) => {
+        if (!task.createdAt) return false
+
+        const createdAt = new Date(task.createdAt)
+
+        if (Number.isNaN(createdAt.getTime())) return false
+
+        const taskDate = [
+          createdAt.getFullYear(),
+          String(createdAt.getMonth() + 1).padStart(2, '0'),
+          String(createdAt.getDate()).padStart(2, '0'),
+        ].join('-')
+
+        return taskDate === dateKey
+      }).length,
+    }
+  })
+
+  return { status, priority, weeklyActivity }
+}

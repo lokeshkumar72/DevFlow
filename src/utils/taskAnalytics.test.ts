@@ -1,0 +1,105 @@
+import { describe, expect, it } from 'vitest'
+import { calculateTaskAnalytics } from './taskAnalytics'
+import type { Task } from '../types/task'
+
+const createTask = (overrides: Partial<Task> = {}): Task => ({
+  id: '1',
+  title: 'Test task',
+  category: 'Development',
+  status: 'Pending',
+  priority: 'Medium',
+  dueDate: '',
+  ...overrides,
+})
+
+describe('calculateTaskAnalytics', () => {
+  it('calculates task status counts correctly', () => {
+    const tasks = [
+      createTask({ status: 'Completed' }),
+      createTask({ status: 'Completed', id: '2' }),
+      createTask({ status: 'In Progress', id: '3' }),
+      createTask({ status: 'Pending', id: '4' }),
+    ]
+
+    const result = calculateTaskAnalytics(tasks)
+
+    expect(result.status).toEqual({
+      Pending: 1,
+      'In Progress': 1,
+      Completed: 2,
+    })
+  })
+
+  it('calculates priority counts correctly', () => {
+    const tasks = [
+      createTask({ priority: 'High' }),
+      createTask({ priority: 'High', id: '2' }),
+      createTask({ priority: 'Medium', id: '3' }),
+      createTask({ priority: 'Low', id: '4' }),
+    ]
+
+    const result = calculateTaskAnalytics(tasks)
+
+    expect(result.priority).toEqual({
+      Low: 1,
+      Medium: 1,
+      High: 2,
+    })
+  })
+
+  it('calculates task creation activity for the last seven days', () => {
+    const now = new Date(2026, 11, 28, 12)
+
+    const tasks = [
+      createTask({ createdAt: '2026-12-28T09:00:00' }),
+      createTask({ id: '2', createdAt: '2026-12-27T10:00:00' }),
+      createTask({ id: '3', createdAt: '2026-12-27T14:00:00' }),
+      createTask({ id: '4', createdAt: '2026-12-22T10:00:00' }),
+      createTask({ id: '5', createdAt: '2026-12-21T10:00:00' }),
+    ]
+
+    const result = calculateTaskAnalytics(tasks, now)
+
+    expect(result.weeklyActivity).toHaveLength(7)
+    expect(result.weeklyActivity.map((day) => day.count)).toEqual([
+      1, 0, 0, 0, 0, 2, 1,
+    ])
+  })
+
+  it('ignores missing and invalid creation timestamps', () => {
+    const tasks = [
+      createTask(),
+      createTask({ id: '2', createdAt: 'invalid-date' }),
+      createTask({ id: '3', createdAt: '2026-12-28T09:00:00' }),
+    ]
+
+    const result = calculateTaskAnalytics(
+      tasks,
+      new Date(2026, 11, 28, 12),
+    )
+
+    expect(result.weeklyActivity[6].count).toBe(1)
+    expect(
+      result.weeklyActivity.reduce((total, day) => total + day.count, 0),
+    ).toBe(1)
+  })
+
+  it('returns zero counts when there are no tasks', () => {
+    const result = calculateTaskAnalytics([], new Date(2026, 11, 28))
+
+    expect(result.status).toEqual({
+      Pending: 0,
+      'In Progress': 0,
+      Completed: 0,
+    })
+
+    expect(result.priority).toEqual({
+      Low: 0,
+      Medium: 0,
+      High: 0,
+    })
+
+    expect(result.weeklyActivity.every((day) => day.count === 0)).toBe(true)
+  })
+})
+
