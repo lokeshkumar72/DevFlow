@@ -1,7 +1,16 @@
-﻿import { useState } from 'react'
-import { Bell, Menu, Search, LogOut } from 'lucide-react'
+import { useState } from 'react'
+import {
+  Bell,
+  Menu,
+  Search,
+  LogOut,
+  CheckCheck,
+  Check,
+} from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
+import useNotifications from '../hooks/useNotifications'
+import useLocalStorage from '../hooks/useLocalStorage'
 
 interface NavbarProps {
   onMenuClick: () => void
@@ -11,6 +20,19 @@ function Navbar({ onMenuClick }: NavbarProps) {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
   const [search, setSearch] = useState('')
+  const [isNotificationsOpen, setIsNotificationsOpen] = useState(false)
+
+  const [notificationsEnabled] = useLocalStorage<boolean>(
+    'devflow-notifications',
+    true,
+  )
+
+  const {
+    notifications,
+    unreadCount,
+    markAsRead,
+    markAllAsRead,
+  } = useNotifications()
 
   const handleLogout = async () => {
     await logout()
@@ -27,7 +49,7 @@ function Navbar({ onMenuClick }: NavbarProps) {
     : 'LK'
 
   return (
-    <header className="flex h-20 items-center justify-between border-b border-slate-800 bg-slate-900 px-6 text-slate-100">
+    <header className="relative z-20 flex h-20 items-center justify-between border-b border-slate-800 bg-slate-900 px-6 text-slate-100">
       <div className="flex items-center gap-4">
         <button
           className="rounded-lg p-2 text-slate-400 hover:bg-slate-800 lg:hidden"
@@ -65,13 +87,122 @@ function Navbar({ onMenuClick }: NavbarProps) {
           </kbd>
         </div>
 
-        <button
-          aria-label="Notifications"
-          className="relative rounded-lg p-2 text-slate-400 hover:bg-slate-800 hover:text-white"
-        >
-          <Bell size={21} />
-          <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-blue-500" />
-        </button>
+        <div className="relative">
+          <button
+            type="button"
+            aria-label="Notifications"
+            aria-expanded={isNotificationsOpen}
+            onClick={() => setIsNotificationsOpen((previous) => !previous)}
+            className="relative rounded-lg p-2 text-slate-400 transition hover:bg-slate-800 hover:text-white"
+          >
+            <Bell size={21} />
+            {notificationsEnabled && unreadCount > 0 && (
+              <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-blue-600 px-1 text-[10px] font-bold text-white">
+                {unreadCount > 99 ? '99+' : unreadCount}
+              </span>
+            )}
+          </button>
+
+          {isNotificationsOpen && (
+            <div className="absolute right-0 top-12 z-50 w-[min(360px,calc(100vw-2rem))] overflow-hidden rounded-xl border border-slate-700 bg-slate-900 shadow-2xl">
+              <div className="flex items-center justify-between border-b border-slate-800 px-4 py-3">
+                <div>
+                  <h2 className="font-semibold text-white">Notifications</h2>
+                  <p className="text-xs text-slate-400">
+                    {notificationsEnabled
+                      ? `${unreadCount} unread notification${unreadCount === 1 ? '' : 's'}`
+                      : 'Notifications are disabled'}
+                  </p>
+                </div>
+
+                {notificationsEnabled && unreadCount > 0 && (
+                  <button
+                    type="button"
+                    onClick={markAllAsRead}
+                    className="flex items-center gap-1 text-xs font-medium text-blue-400 hover:text-blue-300"
+                  >
+                    <CheckCheck size={15} />
+                    Mark all read
+                  </button>
+                )}
+              </div>
+
+              {!notificationsEnabled ? (
+                <div className="px-5 py-8 text-center">
+                  <Bell className="mx-auto mb-2 text-slate-500" size={28} />
+                  <p className="text-sm font-medium text-slate-300">
+                    Notifications are turned off
+                  </p>
+                  <p className="mt-1 text-xs text-slate-500">
+                    Enable notifications in Settings to receive updates.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsNotificationsOpen(false)
+                      navigate('/settings')
+                    }}
+                    className="mt-3 text-sm font-medium text-blue-400 hover:text-blue-300"
+                  >
+                    Open Settings
+                  </button>
+                </div>
+              ) : notifications.length === 0 ? (
+                <div className="px-5 py-8 text-center">
+                  <Bell className="mx-auto mb-2 text-slate-500" size={28} />
+                  <p className="text-sm font-medium text-slate-300">
+                    You're all caught up!
+                  </p>
+                  <p className="mt-1 text-xs text-slate-500">
+                    New notifications will appear here.
+                  </p>
+                </div>
+              ) : (
+                <div className="max-h-80 overflow-y-auto">
+                  {notifications.map((notification) => (
+                    <div
+                      key={notification.id}
+                      className={`border-b border-slate-800 px-4 py-3 last:border-b-0 ${
+                        notification.read ? 'bg-slate-900' : 'bg-blue-500/5'
+                      }`}
+                    >
+                      <div className="flex items-start gap-3">
+                        <span
+                          className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${
+                            notification.read ? 'bg-slate-600' : 'bg-blue-500'
+                          }`}
+                        />
+
+                        <div className="min-w-0 flex-1">
+                          <p className="text-sm font-medium text-white">
+                            {notification.title}
+                          </p>
+                          <p className="mt-1 text-xs leading-relaxed text-slate-400">
+                            {notification.message}
+                          </p>
+                          <p className="mt-2 text-[11px] text-slate-500">
+                            {new Date(notification.createdAt).toLocaleString()}
+                          </p>
+                        </div>
+
+                        {!notification.read && (
+                          <button
+                            type="button"
+                            aria-label={`Mark ${notification.title} as read`}
+                            onClick={() => markAsRead(notification.id)}
+                            className="rounded-md p-1.5 text-slate-400 hover:bg-slate-700 hover:text-blue-400"
+                          >
+                            <Check size={16} />
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
 
         <div className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-600 font-semibold text-white">
           {initials}
@@ -90,7 +221,3 @@ function Navbar({ onMenuClick }: NavbarProps) {
 }
 
 export default Navbar
-
-
-
-
