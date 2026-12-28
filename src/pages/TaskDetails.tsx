@@ -8,19 +8,40 @@ import {
   Flag,
   Pencil,
   X,
+  MessageSquare,
+  Send,
+  Trash2,
+  History,
 } from 'lucide-react'
 import { Link, useParams } from 'react-router-dom'
 import Card from '../components/ui/Card'
 import { useToast } from '../context/ToastContext'
-import { getTaskById, updateTask } from '../services/taskService'
+import { useAuth } from '../hooks/useAuth'
+import {
+  getTaskById,
+  updateTask,
+  getTaskComments,
+  createTaskComment,
+  deleteTaskComment,
+  getTaskActivity,
+} from '../services/taskService'
 import type { Task } from '../types/task'
+import type { TaskComment, TaskActivity } from '../types/taskComment'
 
 function TaskDetails() {
   const { id } = useParams<{ id: string }>()
   const { showToast } = useToast()
+  const { user } = useAuth()
 
   const [task, setTask] = useState<Task | null>(null)
+  const [comments, setComments] = useState<TaskComment[]>([])
+  const [activities, setActivities] = useState<TaskActivity[]>([])
+  const [commentContent, setCommentContent] = useState('')
   const [isLoading, setIsLoading] = useState(true)
+  const [isLoadingComments, setIsLoadingComments] = useState(true)
+  const [isLoadingActivity, setIsLoadingActivity] = useState(true)
+  const [isSubmittingComment, setIsSubmittingComment] = useState(false)
+  const [deletingCommentId, setDeletingCommentId] = useState<string | null>(null)
   const [error, setError] = useState('')
   const [isEditing, setIsEditing] = useState(false)
   const [isSaving, setIsSaving] = useState(false)
@@ -40,18 +61,47 @@ function TaskDetails() {
       if (!id) {
         setError('Invalid task ID.')
         setIsLoading(false)
+        setIsLoadingComments(false)
+        setIsLoadingActivity(false)
         return
       }
 
       try {
         const result = await getTaskById(id)
-        if (isActive) setTask(result)
+
+        if (!isActive) return
+
+        setTask(result)
+        setError('')
+
+        const [commentsResult, activityResult] = await Promise.allSettled([
+          getTaskComments(id),
+          getTaskActivity(id),
+        ])
+
+        if (!isActive) return
+
+        if (commentsResult.status === 'fulfilled') {
+          setComments(commentsResult.value)
+        } else {
+          showToast('Unable to load task comments.', 'error')
+        }
+
+        if (activityResult.status === 'fulfilled') {
+          setActivities(activityResult.value)
+        } else {
+          showToast('Unable to load activity history.', 'error')
+        }
       } catch {
         if (isActive) {
           setError('Unable to load this task. It may not exist or you may not have access.')
         }
       } finally {
-        if (isActive) setIsLoading(false)
+        if (isActive) {
+          setIsLoading(false)
+          setIsLoadingComments(false)
+          setIsLoadingActivity(false)
+        }
       }
     }
 
@@ -60,7 +110,18 @@ function TaskDetails() {
     return () => {
       isActive = false
     }
-  }, [id])
+  }, [id, showToast])
+
+  const refreshActivity = async () => {
+    if (!id) return
+
+    try {
+      const result = await getTaskActivity(id)
+      setActivities(result)
+    } catch {
+      showToast('Unable to refresh activity history.', 'error')
+    }
+  }
 
   const handleEditClick = () => {
     if (!task) return
@@ -95,10 +156,52 @@ function TaskDetails() {
       setTask(updatedTask)
       setIsEditing(false)
       showToast('Task updated successfully.')
+      await refreshActivity()
     } catch {
       showToast('Unable to update task. Please try again.', 'error')
     } finally {
       setIsSaving(false)
+    }
+  }
+
+  const handleAddComment = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+
+    const content = commentContent.trim()
+
+    if (!id || !content || content.length > 1000 || isSubmittingComment) return
+
+    setIsSubmittingComment(true)
+
+    try {
+      const newComment = await createTaskComment(id, content)
+      setComments((previous) => [...previous, newComment])
+      setCommentContent('')
+      showToast('Comment added successfully.')
+      await refreshActivity()
+    } catch {
+      showToast('Unable to add comment. Please try again.', 'error')
+    } finally {
+      setIsSubmittingComment(false)
+    }
+  }
+
+  const handleDeleteComment = async (commentId: string) => {
+    if (!id || deletingCommentId) return
+
+    setDeletingCommentId(commentId)
+
+    try {
+      await deleteTaskComment(id, commentId)
+      setComments((previous) =>
+        previous.filter((comment) => comment.id !== commentId),
+      )
+      showToast('Comment deleted successfully.')
+      await refreshActivity()
+    } catch {
+      showToast('Unable to delete comment. Please try again.', 'error')
+    } finally {
+      setDeletingCommentId(null)
     }
   }
 
@@ -112,6 +215,19 @@ function TaskDetails() {
       year: 'numeric',
       month: 'long',
       day: 'numeric',
+    })
+  }
+
+  const formatDateTime = (value: string) => {
+    const date = new Date(value)
+    if (Number.isNaN(date.getTime())) return 'Unknown date'
+
+    return date.toLocaleString(undefined, {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+      hour: 'numeric',
+      minute: '2-digit',
     })
   }
 
@@ -305,6 +421,94 @@ function TaskDetails() {
             <p className="font-medium text-white">{formatDate(task.dueDate)}</p>
           </div>
         </div>
+      </Card>
+
+      <Card title="Comments" description="Discuss this task and share updates.">
+        <form onSubmit={handleAddComment} className="space-y-3">
+          <label htmlFor="task-comment" className="block text-sm text-slate-300">
+            Add a comment
+          </label>
+          <textarea
+            id="task-comment"
+            rows={3}
+            maxLength={1000}
+            value={commentContent}
+            onChange={(event) => setCommentContent(event.target.value)}
+            placeholder="Write your comment..."
+            className="w-full resize-y rounded-lg border border-slate-700 bg-slate-900 px-4 py-3 text-sm text-white outline-none placeholder:text-slate-500 focus:border-blue-500"
+          />
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <span className="text-xs text-slate-500">
+              {commentContent.length}/1000 characters
+            </span>
+            <button
+              type="submit"
+              disabled={isSubmittingComment || !commentContent.trim() || commentContent.length > 1000}
+              className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <Send size={15} />
+              {isSubmittingComment ? 'Posting...' : 'Post Comment'}
+            </button>
+          </div>
+        </form>
+
+        <div className="mt-6 space-y-4 border-t border-slate-800 pt-5">
+          {isLoadingComments ? (
+            <p className="text-sm text-slate-400">Loading comments...</p>
+          ) : comments.length === 0 ? (
+            <div className="py-4 text-center">
+              <MessageSquare className="mx-auto mb-2 text-slate-500" size={24} />
+              <p className="text-sm text-slate-400">No comments yet. Start the conversation.</p>
+            </div>
+          ) : (
+            comments.map((comment) => (
+              <div key={comment.id} className="flex items-start justify-between gap-4 rounded-lg bg-slate-800/40 p-4">
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-sm font-semibold text-white">{comment.user.name}</span>
+                    <span className="text-xs text-slate-500">{formatDateTime(comment.createdAt)}</span>
+                  </div>
+                  <p className="mt-2 whitespace-pre-wrap break-words text-sm text-slate-300">{comment.content}</p>
+                </div>
+                {comment.user.id === user?.id && (
+                  <button
+                    type="button"
+                    aria-label={`Delete comment by ${comment.user.name}`}
+                    title="Delete comment"
+                    disabled={deletingCommentId === comment.id}
+                    onClick={() => handleDeleteComment(comment.id)}
+                    className="rounded-lg p-2 text-slate-500 transition hover:bg-red-500/10 hover:text-red-400 disabled:opacity-50"
+                  >
+                    <Trash2 size={16} />
+                  </button>
+                )}
+              </div>
+            ))
+          )}
+        </div>
+      </Card>
+
+      <Card title="Activity History" description="A chronological record of task changes and comments.">
+        {isLoadingActivity ? (
+          <p className="text-sm text-slate-400">Loading activity history...</p>
+        ) : activities.length === 0 ? (
+          <div className="py-4 text-center">
+            <History className="mx-auto mb-2 text-slate-500" size={24} />
+            <p className="text-sm text-slate-400">No activity recorded yet.</p>
+          </div>
+        ) : (
+          <div className="relative space-y-5 border-l border-slate-700 pl-5">
+            {activities.map((activity) => (
+              <div key={activity.id} className="relative">
+                <span className="absolute -left-[25px] top-1 h-2.5 w-2.5 rounded-full border-2 border-blue-400 bg-slate-900" />
+                <p className="text-sm font-medium text-white">{activity.description}</p>
+                <p className="mt-1 text-xs text-slate-400">
+                  {activity.user.name} · {formatDateTime(activity.createdAt)}
+                </p>
+              </div>
+            ))}
+          </div>
+        )}
       </Card>
 
       <Card title="Activity Information" description="Task creation and last update dates.">

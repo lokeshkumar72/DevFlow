@@ -2,13 +2,35 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import TaskDetails from './TaskDetails'
-import { getTaskById, updateTask } from '../services/taskService'
+import {
+  getTaskById,
+  updateTask,
+  getTaskComments,
+  createTaskComment,
+  deleteTaskComment,
+  getTaskActivity,
+} from '../services/taskService'
 import { ToastProvider } from '../context/ToastContext'
 import type { Task } from '../types/task'
+import type { TaskComment, TaskActivity } from '../types/taskComment'
+
+vi.mock('../hooks/useAuth', () => ({
+  useAuth: () => ({
+    user: {
+      id: 'user-123',
+      name: 'Lokesh Kumar Singh',
+      email: 'lokesh@example.com',
+    },
+  }),
+}))
 
 vi.mock('../services/taskService', () => ({
   getTaskById: vi.fn(),
   updateTask: vi.fn(),
+  getTaskComments: vi.fn(),
+  createTaskComment: vi.fn(),
+  deleteTaskComment: vi.fn(),
+  getTaskActivity: vi.fn(),
 }))
 
 const mockTask: Task = {
@@ -20,6 +42,43 @@ const mockTask: Task = {
   dueDate: '2026-12-30',
   createdAt: '2026-12-20T10:00:00.000Z',
   updatedAt: '2026-12-25T10:00:00.000Z',
+}
+
+const mockComment: TaskComment = {
+  id: 'comment-1',
+  task: '1',
+  content: 'API implementation is progressing well.',
+  user: {
+    id: 'user-123',
+    name: 'Lokesh Kumar Singh',
+  },
+  createdAt: '2026-12-26T10:00:00.000Z',
+  updatedAt: '2026-12-26T10:00:00.000Z',
+}
+
+const mockOtherComment: TaskComment = {
+  id: 'comment-2',
+  task: '1',
+  content: 'Please review the API response.',
+  user: {
+    id: 'user-456',
+    name: 'Other User',
+  },
+  createdAt: '2026-12-27T10:00:00.000Z',
+  updatedAt: '2026-12-27T10:00:00.000Z',
+}
+
+const mockActivity: TaskActivity = {
+  id: 'activity-1',
+  task: '1',
+  user: {
+    id: 'user-123',
+    name: 'Lokesh Kumar Singh',
+  },
+  action: 'created',
+  description: 'Created this task',
+  createdAt: '2026-12-20T10:00:00.000Z',
+  updatedAt: '2026-12-20T10:00:00.000Z',
 }
 
 const renderTaskDetails = (path = '/tasks/1') =>
@@ -38,6 +97,11 @@ describe('TaskDetails', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     vi.mocked(getTaskById).mockResolvedValue(mockTask)
+    vi.mocked(getTaskComments).mockResolvedValue([])
+    vi.mocked(getTaskActivity).mockResolvedValue([])
+    vi.mocked(createTaskComment).mockResolvedValue(mockComment)
+    vi.mocked(deleteTaskComment).mockResolvedValue(undefined)
+    vi.mocked(updateTask).mockResolvedValue(mockTask)
   })
 
   it('shows a loading message while fetching task details', () => {
@@ -57,9 +121,13 @@ describe('TaskDetails', () => {
     expect(screen.getByText('High')).toBeInTheDocument()
     expect(screen.getByText('Overview')).toBeInTheDocument()
     expect(screen.getByText('Activity Information')).toBeInTheDocument()
+    expect(screen.getByText('Comments')).toBeInTheDocument()
+    expect(screen.getByText('Activity History')).toBeInTheDocument()
 
     await waitFor(() => {
       expect(getTaskById).toHaveBeenCalledWith('1')
+      expect(getTaskComments).toHaveBeenCalledWith('1')
+      expect(getTaskActivity).toHaveBeenCalledWith('1')
     })
   })
 
@@ -156,6 +224,80 @@ describe('TaskDetails', () => {
     )
 
     expect(screen.getByRole('heading', { name: 'Build API' })).toBeInTheDocument()
+  })
+
+  it('displays comments and only allows deleting the current user comments', async () => {
+    vi.mocked(getTaskComments).mockResolvedValue([
+      mockComment,
+      mockOtherComment,
+    ])
+
+    renderTaskDetails()
+
+    expect(
+      await screen.findByText('API implementation is progressing well.'),
+    ).toBeInTheDocument()
+    expect(screen.getByText('Please review the API response.')).toBeInTheDocument()
+
+    expect(
+      screen.getByRole('button', { name: 'Delete comment by Lokesh Kumar Singh' }),
+    ).toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: 'Delete comment by Other User' }),
+    ).not.toBeInTheDocument()
+  })
+
+  it('creates a comment and refreshes the activity history', async () => {
+    renderTaskDetails()
+
+    await screen.findByRole('heading', { name: 'Build API' })
+
+    fireEvent.change(screen.getByLabelText('Add a comment'), {
+      target: { value: '  API is ready for review.  ' },
+    })
+
+    fireEvent.click(screen.getByRole('button', { name: 'Post Comment' }))
+
+    expect(
+      await screen.findByText('API implementation is progressing well.'),
+    ).toBeInTheDocument()
+
+    expect(createTaskComment).toHaveBeenCalledWith(
+      '1',
+      'API is ready for review.',
+    )
+    expect(screen.getByLabelText('Add a comment')).toHaveValue('')
+    expect(getTaskActivity).toHaveBeenCalledTimes(2)
+  })
+
+  it('deletes the current user comment and refreshes activity history', async () => {
+    vi.mocked(getTaskComments).mockResolvedValue([mockComment])
+
+    renderTaskDetails()
+
+    await screen.findByText('API implementation is progressing well.')
+
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Delete comment by Lokesh Kumar Singh' }),
+    )
+
+    await waitFor(() => {
+      expect(deleteTaskComment).toHaveBeenCalledWith('1', 'comment-1')
+      expect(
+        screen.queryByText('API implementation is progressing well.'),
+      ).not.toBeInTheDocument()
+    })
+
+    expect(getTaskActivity).toHaveBeenCalledTimes(2)
+  })
+
+  it('displays task activity history', async () => {
+    vi.mocked(getTaskActivity).mockResolvedValue([mockActivity])
+
+    renderTaskDetails()
+
+    expect(await screen.findByText('Created this task')).toBeInTheDocument()
+    expect(screen.getByText(/Lokesh Kumar Singh/)).toBeInTheDocument()
   })
 
   it('navigates back to the Tasks page', async () => {
