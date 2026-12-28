@@ -26,6 +26,8 @@ describe('Sidebar', () => {
 
     expect(screen.getByText('DevFlow')).toBeInTheDocument()
     expect(screen.getAllByRole('button', { name: 'Close menu' })).toHaveLength(2)
+    expect(screen.queryByRole('link', { name: /ui components/i })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /todos api/i })).not.toBeInTheDocument()
   })
 
   it('calls onClose when the close button is clicked', () => {

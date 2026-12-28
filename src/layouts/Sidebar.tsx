@@ -7,7 +7,6 @@ import {
   Workflow,
   CircleHelp,
   LogOut,
-  PanelsTopLeft,
   X,
 } from 'lucide-react'
 import { useAuth } from '../hooks/useAuth'
@@ -21,8 +20,6 @@ const navigation = [
   { name: 'Dashboard', path: '/dashboard', icon: LayoutDashboard },
   { name: 'My Tasks', path: '/tasks', icon: CheckSquare },
   { name: 'Calendar', path: '/calendar', icon: CalendarDays },
-  { name: 'UI Components', path: '/components-demo', icon: PanelsTopLeft },
-  { name: 'Todos API', path: '/todos-api', icon: Workflow },
   { name: 'Settings', path: '/settings', icon: Settings },
 ]
 
