@@ -3,6 +3,7 @@ import type { Task, TaskPriority, TaskStatus } from '../types/task'
 export interface TaskAnalytics {
   status: Record<TaskStatus, number>
   priority: Record<TaskPriority, number>
+  overdue: number
   weeklyActivity: {
     day: string
     date: string
@@ -26,9 +27,25 @@ export function calculateTaskAnalytics(
     High: 0,
   }
 
+  const today = [
+    now.getFullYear(),
+    String(now.getMonth() + 1).padStart(2, '0'),
+    String(now.getDate()).padStart(2, '0'),
+  ].join('-')
+
+  let overdue = 0
+
   tasks.forEach((task) => {
     status[task.status] += 1
     priority[task.priority] += 1
+
+    if (
+      task.dueDate &&
+      task.dueDate < today &&
+      task.status !== 'Completed'
+    ) {
+      overdue += 1
+    }
   })
 
   const weeklyActivity = Array.from({ length: 7 }, (_, index) => {
@@ -62,5 +79,5 @@ export function calculateTaskAnalytics(
     }
   })
 
-  return { status, priority, weeklyActivity }
+  return { status, priority, overdue, weeklyActivity }
 }

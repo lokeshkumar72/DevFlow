@@ -103,3 +103,34 @@ describe('calculateTaskAnalytics', () => {
   })
 })
 
+  it('counts overdue tasks excluding completed tasks and tasks due today', () => {
+    const tasks = [
+      createTask({ id: '1', dueDate: '2026-12-27' }),
+      createTask({ id: '2', dueDate: '2026-12-26', status: 'In Progress' }),
+      createTask({ id: '3', dueDate: '2026-12-27', status: 'Completed' }),
+      createTask({ id: '4', dueDate: '2026-12-28' }),
+      createTask({ id: '5', dueDate: '' }),
+    ]
+
+    const result = calculateTaskAnalytics(
+      tasks,
+      new Date(2026, 11, 28, 12),
+    )
+
+    expect(result.overdue).toBe(2)
+  })
+
+  it('returns zero overdue tasks when no tasks are overdue', () => {
+    const tasks = [
+      createTask({ dueDate: '2026-12-29' }),
+      createTask({ dueDate: '2026-12-28' }),
+      createTask({ dueDate: '2026-12-27', status: 'Completed' }),
+    ]
+
+    const result = calculateTaskAnalytics(
+      tasks,
+      new Date(2026, 11, 28, 12),
+    )
+
+    expect(result.overdue).toBe(0)
+  })
