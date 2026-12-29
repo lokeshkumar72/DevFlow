@@ -14,6 +14,7 @@ import useDebounce from '../hooks/useDebounce'
 import useTasks from '../hooks/useTasks'
 import { useToast } from '../context/ToastContext'
 import type { Task } from '../types/task'
+import KanbanBoard from '../components/common/KanbanBoard'
 import type { FormSubmitEvent, InputChangeEvent } from '../types/events'
 import { Link, useSearchParams } from 'react-router-dom'
 
@@ -44,6 +45,7 @@ function Tasks() {
     dueDate: '',
   })
   const [search, setSearch] = useState(() => searchParams.get('search') ?? '')
+  const [viewMode, setViewMode] = useState<'list' | 'board'>('list')
 
   const debouncedSearch = useDebounce(search, 500)
 
@@ -237,6 +239,20 @@ function Tasks() {
       showToast('Unable to update task. Please try again.', 'error')
     }
   }
+  const handleKanbanStatusChange = async (
+    taskId: string,
+    status: Task['status'],
+  ) => {
+    try {
+      await editTask(taskId, { status })
+      showToast(`Task moved to ${status}.`)
+    } catch (error) {
+      console.error('Failed to update task status:', error)
+      showToast('Unable to move task. Please try again.', 'error')
+      throw error
+    }
+  }
+
   const handleAddTask = async (event: FormSubmitEvent) => {
     event.preventDefault()
 
@@ -334,6 +350,25 @@ function Tasks() {
       </section>
 
       <Card title="All Tasks" description="Manage and review your tasks.">
+        <div className="mb-6 flex justify-end gap-2">
+          <Button
+            size="sm"
+            variant={viewMode === 'list' ? 'primary' : 'outline'}
+            onClick={() => setViewMode('list')}
+            aria-pressed={viewMode === 'list'}
+          >
+            List View
+          </Button>
+          <Button
+            size="sm"
+            variant={viewMode === 'board' ? 'primary' : 'outline'}
+            onClick={() => setViewMode('board')}
+            aria-pressed={viewMode === 'board'}
+          >
+            Board View
+          </Button>
+        </div>
+
         <div className="mb-6 flex flex-col gap-3 sm:flex-row">
           <div className="flex-1">
             <input
@@ -437,7 +472,13 @@ function Tasks() {
           </div>
         </div>
 
-        <div className="space-y-3">
+        {viewMode === 'board' ? (
+          <KanbanBoard
+            tasks={sortedTasks}
+            onStatusChange={handleKanbanStatusChange}
+          />
+        ) : (
+          <>        <div className="space-y-3">
           {sortedTasks.length > 0 ? (
             paginatedTasks.map((task) => (
               <div
@@ -567,7 +608,8 @@ function Tasks() {
             )}
           </div>
         )}
-      </Card>
+          </>
+        )}      </Card>
 
       <Modal
         isOpen={isModalOpen}

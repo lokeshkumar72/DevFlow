@@ -16,6 +16,10 @@ vi.mock('../components/common/RecentTasks', () => ({
   ),
 }))
 
+vi.mock('../components/common/TaskCompletionChart', () => ({
+  default: () => <div data-testid="task-completion-chart">Completion chart</div>,
+}))
+
 const mockTasks: Task[] = [
   {
     id: '1',
@@ -56,6 +60,7 @@ describe('Dashboard', () => {
     vi.clearAllMocks()
   })
 
+
   it('displays the correct task statistics', async () => {
     vi.mocked(getTasks).mockResolvedValue(mockTasks)
 
@@ -69,7 +74,6 @@ describe('Dashboard', () => {
 
     expect(screen.getByText('2 of 4 tasks completed')).toBeInTheDocument()
   })
-
   it('calculates the completion percentage correctly', async () => {
     vi.mocked(getTasks).mockResolvedValue(mockTasks)
 
@@ -119,4 +123,3 @@ describe('Dashboard', () => {
     })
   })
 })
-
