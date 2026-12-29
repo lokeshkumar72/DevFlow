@@ -1,4 +1,4 @@
-﻿const crypto = require("crypto");
+const crypto = require("crypto");
 const jwt = require("jsonwebtoken");
 
 const generateAccessToken = (userId, sessionId) => {
@@ -31,7 +31,7 @@ const getRefreshTokenExpiry = () => {
 const getRefreshCookieOptions = () => ({
   httpOnly: true,
   secure: process.env.NODE_ENV === "production",
-  sameSite: "lax",
+  sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
   path: "/api/auth",
   maxAge:
     Number(process.env.REFRESH_TOKEN_DAYS || 7) *
@@ -48,3 +48,4 @@ module.exports = {
   getRefreshTokenExpiry,
   getRefreshCookieOptions,
 };
+
