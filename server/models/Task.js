@@ -31,6 +31,10 @@ const taskSchema = new mongoose.Schema(
       type: String,
       default: "",
     },
+    completedAt: {
+      type: Date,
+      default: null,
+    },
   },
   {
     timestamps: true,

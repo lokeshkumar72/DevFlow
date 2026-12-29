@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import {
   CheckSquare,
   Clock,
@@ -11,6 +11,7 @@ import {
 import StatCard from '../components/common/StatCard'
 import RecentTasks from '../components/common/RecentTasks'
 import OverdueTasks from '../components/common/OverdueTasks'
+const TaskCompletionChart = lazy(() => import('../components/common/TaskCompletionChart'))
 import { getTasks } from '../services/taskService'
 import { calculateTaskAnalytics } from '../utils/taskAnalytics'
 import type { Task } from '../types/task'
@@ -292,6 +293,14 @@ function Dashboard() {
         </div>
       </section>
 
+            <Suspense fallback={
+        <div className="rounded-xl border border-slate-800 bg-slate-900 p-6 text-sm text-slate-400">
+          Loading completion chart...
+        </div>
+      }>
+        <TaskCompletionChart data={analytics.completionTrend} />
+      </Suspense>
+
       <section className="rounded-xl border border-slate-800 bg-slate-900 p-6">
         <div className="mb-6 flex items-center gap-3">
           <div className="rounded-lg bg-purple-500/10 p-2 text-purple-400">
@@ -352,6 +361,9 @@ function Dashboard() {
 }
 
 export default Dashboard
+
+
+
 
 
 

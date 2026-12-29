@@ -92,9 +92,28 @@ router.put("/:id", async (req, res) => {
   try {
     const { title, category, status, priority, dueDate } = req.body;
 
+    const existingTask = await Task.findOne({
+      _id: req.params.id,
+      user: req.user.id,
+    });
+
+    if (!existingTask) {
+      return res.status(404).json({
+        success: false,
+        message: "Task not found",
+      });
+    }
+
+    const completedAt =
+      status === "Completed"
+        ? existingTask.status === "Completed"
+          ? existingTask.completedAt
+          : new Date()
+        : null;
+
     const task = await Task.findOneAndUpdate(
       { _id: req.params.id, user: req.user.id },
-      { title, category, status, priority, dueDate },
+      { title, category, status, priority, dueDate, completedAt },
       { new: true, runValidators: true },
     );
 
@@ -328,3 +347,5 @@ router.get("/:id/activity", async (req, res) => {
   }
 });
 module.exports = router;
+
+

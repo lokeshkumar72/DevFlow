@@ -134,3 +134,76 @@ describe('calculateTaskAnalytics', () => {
 
     expect(result.overdue).toBe(0)
   })
+
+describe('completionTrend', () => {
+  it('counts completed tasks by day over the last seven days', () => {
+    const now = new Date(2026, 11, 28, 12)
+
+    const tasks = [
+      createTask({
+        id: '1',
+        status: 'Completed',
+        completedAt: '2026-12-28T09:00:00',
+      }),
+      createTask({
+        id: '2',
+        status: 'Completed',
+        completedAt: '2026-12-27T10:00:00',
+      }),
+      createTask({
+        id: '3',
+        status: 'Completed',
+        completedAt: '2026-12-27T14:00:00',
+      }),
+      createTask({
+        id: '4',
+        status: 'Pending',
+        completedAt: '2026-12-28T11:00:00',
+      }),
+    ]
+
+    const result = calculateTaskAnalytics(tasks, now)
+
+    expect(result.completionTrend).toHaveLength(7)
+    expect(result.completionTrend.map((day) => day.count)).toEqual([
+      0, 0, 0, 0, 0, 2, 1,
+    ])
+  })
+
+  it('ignores missing, invalid, and out-of-range completion dates', () => {
+    const tasks = [
+      createTask({ status: 'Completed' }),
+      createTask({
+        id: '2',
+        status: 'Completed',
+        completedAt: 'invalid-date',
+      }),
+      createTask({
+        id: '3',
+        status: 'Completed',
+        completedAt: '2026-12-21T10:00:00',
+      }),
+      createTask({
+        id: '4',
+        status: 'Completed',
+        completedAt: '2026-12-28T09:00:00',
+      }),
+    ]
+
+    const result = calculateTaskAnalytics(
+      tasks,
+      new Date(2026, 11, 28, 12),
+    )
+
+    expect(result.completionTrend[6].count).toBe(1)
+    expect(
+      result.completionTrend.reduce((total, day) => total + day.count, 0),
+    ).toBe(1)
+  })
+
+  it('returns zero completion counts when there are no tasks', () => {
+    const result = calculateTaskAnalytics([], new Date(2026, 11, 28))
+
+    expect(result.completionTrend.every((day) => day.count === 0)).toBe(true)
+  })
+})

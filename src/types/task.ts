@@ -1,4 +1,4 @@
-﻿export type TaskStatus = 'Pending' | 'In Progress' | 'Completed'
+export type TaskStatus = 'Pending' | 'In Progress' | 'Completed'
 
 export type TaskPriority = 'Low' | 'Medium' | 'High'
 
@@ -11,4 +11,5 @@ export interface Task {
   dueDate: string
   createdAt?: string
   updatedAt?: string
+  completedAt?: string | null
 }

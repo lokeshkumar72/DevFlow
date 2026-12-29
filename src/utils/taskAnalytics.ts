@@ -9,6 +9,11 @@ export interface TaskAnalytics {
     date: string
     count: number
   }[]
+  completionTrend: {
+    day: string
+    date: string
+    count: number
+  }[]
 }
 
 export function calculateTaskAnalytics(
@@ -79,5 +84,38 @@ export function calculateTaskAnalytics(
     }
   })
 
-  return { status, priority, overdue, weeklyActivity }
+  const completionTrend = Array.from({ length: 7 }, (_, index) => {
+    const date = new Date(now)
+    date.setDate(now.getDate() - (6 - index))
+
+    const dateKey = [
+      date.getFullYear(),
+      String(date.getMonth() + 1).padStart(2, '0'),
+      String(date.getDate()).padStart(2, '0'),
+    ].join('-')
+
+    return {
+      day: date.toLocaleDateString('en-US', { weekday: 'short' }),
+      date: dateKey,
+      count: tasks.filter((task) => {
+        if (task.status !== 'Completed' || !task.completedAt) return false
+
+        const completedAt = new Date(task.completedAt)
+
+        if (Number.isNaN(completedAt.getTime())) return false
+
+        const taskDate = [
+          completedAt.getFullYear(),
+          String(completedAt.getMonth() + 1).padStart(2, '0'),
+          String(completedAt.getDate()).padStart(2, '0'),
+        ].join('-')
+
+        return taskDate === dateKey
+      }).length,
+    }
+  })
+
+  return { status, priority, overdue, weeklyActivity, completionTrend }
 }
+
+
