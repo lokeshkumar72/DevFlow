@@ -10,6 +10,7 @@ import {
 } from 'lucide-react'
 import StatCard from '../components/common/StatCard'
 import RecentTasks from '../components/common/RecentTasks'
+import OverdueTasks from '../components/common/OverdueTasks'
 import { getTasks } from '../services/taskService'
 import { calculateTaskAnalytics } from '../utils/taskAnalytics'
 import type { Task } from '../types/task'
@@ -344,12 +345,15 @@ function Dashboard() {
         </div>
       </section>
 
+      <OverdueTasks tasks={tasks} />
       <RecentTasks tasks={tasks} />
     </div>
   )
 }
 
 export default Dashboard
+
+
 
 
 
