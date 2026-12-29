@@ -6,6 +6,7 @@ import {
   Activity,
   CalendarDays,
   BarChart3,
+  AlertCircle,
 } from 'lucide-react'
 import StatCard from '../components/common/StatCard'
 import RecentTasks from '../components/common/RecentTasks'
@@ -74,6 +75,13 @@ function Dashboard() {
       icon: Clock,
       iconColor: 'text-purple-400',
       iconBackground: 'bg-purple-500/10',
+    },
+    {
+      title: 'Overdue',
+      value: analytics.overdue,
+      icon: AlertCircle,
+      iconColor: 'text-red-400',
+      iconBackground: 'bg-red-500/10',
     },
   ]
 
@@ -342,4 +350,8 @@ function Dashboard() {
 }
 
 export default Dashboard
+
+
+
+
 
