@@ -293,7 +293,31 @@ function Dashboard() {
         </div>
       </section>
 
-            <Suspense fallback={
+            <section className="grid grid-cols-1 gap-5 sm:grid-cols-3">
+        <StatCard
+          title="Completion Rate"
+          value={analytics.productivity.completionRate}
+          icon={CheckSquare}
+          iconColor="text-emerald-400"
+          iconBackground="bg-emerald-500/10"
+        />
+        <StatCard
+          title="Average Completion Time"
+          value={analytics.productivity.averageCompletionTime}
+          icon={Clock}
+          iconColor="text-blue-400"
+          iconBackground="bg-blue-500/10"
+        />
+        <StatCard
+          title="Tasks Completed"
+          value={analytics.productivity.completedTasks}
+          icon={Activity}
+          iconColor="text-purple-400"
+          iconBackground="bg-purple-500/10"
+        />
+      </section>
+
+      <Suspense fallback={
         <div className="rounded-xl border border-slate-800 bg-slate-900 p-6 text-sm text-slate-400">
           Loading completion chart...
         </div>
@@ -361,6 +385,9 @@ function Dashboard() {
 }
 
 export default Dashboard
+
+
+
 
 
 

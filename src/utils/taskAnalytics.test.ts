@@ -207,3 +207,85 @@ describe('completionTrend', () => {
     expect(result.completionTrend.every((day) => day.count === 0)).toBe(true)
   })
 })
+
+describe('productivity', () => {
+  it('calculates total tasks, completed tasks, and completion rate', () => {
+    const tasks = [
+      createTask({ status: 'Completed' }),
+      createTask({ id: '2', status: 'Completed' }),
+      createTask({ id: '3', status: 'In Progress' }),
+      createTask({ id: '4', status: 'Pending' }),
+    ]
+
+    const result = calculateTaskAnalytics(tasks)
+
+    expect(result.productivity).toMatchObject({
+      totalTasks: 4,
+      completedTasks: 2,
+      completionRate: 50,
+    })
+  })
+
+  it('calculates average completion time in days', () => {
+    const tasks = [
+      createTask({
+        status: 'Completed',
+        createdAt: '2026-12-25T10:00:00',
+        completedAt: '2026-12-26T10:00:00',
+      }),
+      createTask({
+        id: '2',
+        status: 'Completed',
+        createdAt: '2026-12-24T10:00:00',
+        completedAt: '2026-12-26T10:00:00',
+      }),
+    ]
+
+    const result = calculateTaskAnalytics(tasks)
+
+    expect(result.productivity.averageCompletionTime).toBe(1.5)
+  })
+
+  it('ignores missing, invalid, and negative completion durations', () => {
+    const tasks = [
+      createTask({
+        status: 'Completed',
+        createdAt: '2026-12-25T10:00:00',
+        completedAt: '2026-12-26T10:00:00',
+      }),
+      createTask({
+        id: '2',
+        status: 'Completed',
+        createdAt: 'invalid-date',
+        completedAt: '2026-12-26T10:00:00',
+      }),
+      createTask({
+        id: '3',
+        status: 'Completed',
+        createdAt: '2026-12-25T10:00:00',
+        completedAt: 'invalid-date',
+      }),
+      createTask({
+        id: '4',
+        status: 'Completed',
+        createdAt: '2026-12-27T10:00:00',
+        completedAt: '2026-12-26T10:00:00',
+      }),
+    ]
+
+    const result = calculateTaskAnalytics(tasks)
+
+    expect(result.productivity.averageCompletionTime).toBe(1)
+  })
+
+  it('returns zero productivity metrics when there are no tasks', () => {
+    const result = calculateTaskAnalytics([])
+
+    expect(result.productivity).toEqual({
+      totalTasks: 0,
+      completedTasks: 0,
+      completionRate: 0,
+      averageCompletionTime: 0,
+    })
+  })
+})

@@ -14,6 +14,12 @@ export interface TaskAnalytics {
     date: string
     count: number
   }[]
+  productivity: {
+    totalTasks: number
+    completedTasks: number
+    completionRate: number
+    averageCompletionTime: number
+  }
 }
 
 export function calculateTaskAnalytics(
@@ -115,7 +121,60 @@ export function calculateTaskAnalytics(
     }
   })
 
-  return { status, priority, overdue, weeklyActivity, completionTrend }
+  const completedTasks = status.Completed
+  const totalTasks = tasks.length
+  const completionRate =
+    totalTasks === 0 ? 0 : Math.round((completedTasks / totalTasks) * 100)
+
+  const completionDurations = tasks
+    .filter(
+      (task) =>
+        task.status === 'Completed' &&
+        task.createdAt &&
+        task.completedAt,
+    )
+    .map((task) => {
+      const createdAt = new Date(task.createdAt!).getTime()
+      const completedAt = new Date(task.completedAt!).getTime()
+
+      if (
+        Number.isNaN(createdAt) ||
+        Number.isNaN(completedAt) ||
+        completedAt < createdAt
+      ) {
+        return null
+      }
+
+      return (completedAt - createdAt) / (1000 * 60 * 60 * 24)
+    })
+    .filter((duration): duration is number => duration !== null)
+
+  const averageCompletionTime =
+    completionDurations.length === 0
+      ? 0
+      : Math.round(
+          (completionDurations.reduce((total, duration) => total + duration, 0) /
+            completionDurations.length) *
+            10,
+        ) / 10
+
+  const productivity = {
+    totalTasks,
+    completedTasks,
+    completionRate,
+    averageCompletionTime,
+  }
+
+  return {
+    status,
+    priority,
+    overdue,
+    weeklyActivity,
+    completionTrend,
+    productivity,
+  }
 }
+
+
 
 
