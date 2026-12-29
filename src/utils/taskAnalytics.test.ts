@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { calculateTaskAnalytics } from './taskAnalytics'
+import { calculateProductivityStreak, calculateTaskAnalytics } from './taskAnalytics'
 import type { Task } from '../types/task'
 
 const createTask = (overrides: Partial<Task> = {}): Task => ({
@@ -287,5 +287,70 @@ describe('productivity', () => {
       completionRate: 0,
       averageCompletionTime: 0,
     })
+  })
+})
+
+
+describe('calculateProductivityStreak', () => {
+  it('calculates the current and longest streak', () => {
+    const tasks = [
+      createTask({ status: 'Completed', completedAt: '2026-12-26T10:00:00' }),
+      createTask({ id: '2', status: 'Completed', completedAt: '2026-12-27T10:00:00' }),
+      createTask({ id: '3', status: 'Completed', completedAt: '2026-12-28T10:00:00' }),
+    ]
+
+    const result = calculateProductivityStreak(tasks, new Date(2026, 11, 28, 12))
+
+    expect(result).toEqual({ currentStreak: 3, longestStreak: 3 })
+  })
+
+  it('counts multiple completions on the same day only once', () => {
+    const tasks = [
+      createTask({ status: 'Completed', completedAt: '2026-12-28T09:00:00' }),
+      createTask({ id: '2', status: 'Completed', completedAt: '2026-12-28T15:00:00' }),
+    ]
+
+    const result = calculateProductivityStreak(tasks, new Date(2026, 11, 28, 12))
+
+    expect(result).toEqual({ currentStreak: 1, longestStreak: 1 })
+  })
+
+  it('preserves the longest streak when a day is missed', () => {
+    const tasks = [
+      ...[22, 23, 24].map((day, index) =>
+        createTask({
+          id: String(index + 1),
+          status: 'Completed',
+          completedAt: `2026-12-${day}T10:00:00`,
+        }),
+      ),
+      createTask({ id: '4', status: 'Completed', completedAt: '2026-12-27T10:00:00' }),
+      createTask({ id: '5', status: 'Completed', completedAt: '2026-12-28T10:00:00' }),
+    ]
+
+    const result = calculateProductivityStreak(tasks, new Date(2026, 11, 28, 12))
+
+    expect(result).toEqual({ currentStreak: 2, longestStreak: 3 })
+  })
+
+  it('allows a current streak when the last completion was yesterday', () => {
+    const tasks = [
+      createTask({ status: 'Completed', completedAt: '2026-12-27T10:00:00' }),
+    ]
+
+    const result = calculateProductivityStreak(tasks, new Date(2026, 11, 28, 12))
+
+    expect(result.currentStreak).toBe(1)
+  })
+
+  it('returns zero streaks when there are no valid completions', () => {
+    const tasks = [
+      createTask({ status: 'Completed' }),
+      createTask({ id: '2', status: 'Completed', completedAt: 'invalid-date' }),
+    ]
+
+    const result = calculateProductivityStreak(tasks, new Date(2026, 11, 28, 12))
+
+    expect(result).toEqual({ currentStreak: 0, longestStreak: 0 })
   })
 })

@@ -22,6 +22,67 @@ export interface TaskAnalytics {
   }
 }
 
+export interface ProductivityStreak {
+  currentStreak: number
+  longestStreak: number
+}
+
+export function calculateProductivityStreak(
+  tasks: Task[],
+  now: Date = new Date(),
+): ProductivityStreak {
+  const completedDays = [
+    ...new Set(
+      tasks
+        .filter((task) => task.status === 'Completed' && task.completedAt)
+        .map((task) => {
+          const date = new Date(task.completedAt!)
+
+          if (Number.isNaN(date.getTime())) return null
+
+          return Date.UTC(
+            date.getFullYear(),
+            date.getMonth(),
+            date.getDate(),
+          )
+        })
+        .filter((day): day is number => day !== null),
+    ),
+  ].sort((a, b) => a - b)
+
+  if (completedDays.length === 0) {
+    return { currentStreak: 0, longestStreak: 0 }
+  }
+
+  const dayMs = 24 * 60 * 60 * 1000
+  const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())
+  const latestDay = completedDays[completedDays.length - 1]
+
+  let currentStreak = 0
+  let longestStreak = 1
+  let streak = 1
+
+  for (let index = 1; index < completedDays.length; index += 1) {
+    if (completedDays[index] - completedDays[index - 1] === dayMs) {
+      streak += 1
+    } else {
+      streak = 1
+    }
+
+    longestStreak = Math.max(longestStreak, streak)
+  }
+
+  if (today - latestDay === 0 || today - latestDay === dayMs) {
+    currentStreak = 1
+
+    for (let index = completedDays.length - 1; index > 0; index -= 1) {
+      if (completedDays[index] - completedDays[index - 1] !== dayMs) break
+      currentStreak += 1
+    }
+  }
+
+  return { currentStreak, longestStreak }
+}
 export function calculateTaskAnalytics(
   tasks: Task[],
   now: Date = new Date(),
@@ -174,6 +235,7 @@ export function calculateTaskAnalytics(
     productivity,
   }
 }
+
 
 
 

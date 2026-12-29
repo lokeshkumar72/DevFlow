@@ -7,13 +7,15 @@ import {
   CalendarDays,
   BarChart3,
   AlertCircle,
+  Flame,
+  Trophy,
 } from 'lucide-react'
 import StatCard from '../components/common/StatCard'
 import RecentTasks from '../components/common/RecentTasks'
 import OverdueTasks from '../components/common/OverdueTasks'
 const TaskCompletionChart = lazy(() => import('../components/common/TaskCompletionChart'))
 import { getTasks } from '../services/taskService'
-import { calculateTaskAnalytics } from '../utils/taskAnalytics'
+import { calculateProductivityStreak, calculateTaskAnalytics } from '../utils/taskAnalytics'
 import type { Task } from '../types/task'
 
 function Dashboard() {
@@ -48,6 +50,7 @@ function Dashboard() {
       : Math.round((completedTasks / tasks.length) * 100)
 
   const analytics = calculateTaskAnalytics(tasks)
+  const streak = calculateProductivityStreak(tasks)
 
   const stats = [
     {
@@ -293,7 +296,7 @@ function Dashboard() {
         </div>
       </section>
 
-            <section className="grid grid-cols-1 gap-5 sm:grid-cols-3">
+            <section className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-5">
         <StatCard
           title="Completion Rate"
           value={analytics.productivity.completionRate}
@@ -314,6 +317,20 @@ function Dashboard() {
           icon={Activity}
           iconColor="text-purple-400"
           iconBackground="bg-purple-500/10"
+        />
+        <StatCard
+          title="Current Streak (days)"
+          value={streak.currentStreak}
+          icon={Flame}
+          iconColor="text-orange-400"
+          iconBackground="bg-orange-500/10"
+        />
+        <StatCard
+          title="Longest Streak (days)"
+          value={streak.longestStreak}
+          icon={Trophy}
+          iconColor="text-yellow-400"
+          iconBackground="bg-yellow-500/10"
         />
       </section>
 
@@ -385,6 +402,9 @@ function Dashboard() {
 }
 
 export default Dashboard
+
+
+
 
 
 
