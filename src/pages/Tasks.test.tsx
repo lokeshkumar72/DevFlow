@@ -314,4 +314,35 @@ describe('Tasks search', () => {
       dueDate: '',
     })
   })
+
+  it('searches tasks by task ID', () => {
+    renderTasks()
+
+    fireEvent.change(screen.getByPlaceholderText('Search tasks...'), {
+      target: { value: '2' },
+    })
+
+    expect(screen.getByText('Design Landing Page')).toBeInTheDocument()
+    expect(screen.queryByText('Build API')).not.toBeInTheDocument()
+    expect(screen.queryByText('Write Documentation')).not.toBeInTheDocument()
+  })
+
+  it('searches task IDs without case sensitivity', () => {
+    const customTasks = [
+      { ...sampleTasks[0], id: 'TASK-ABC-123' },
+    ]
+
+    mockUseTasks.mockReturnValue({
+      ...mockUseTasks(),
+      tasks: customTasks,
+    })
+
+    renderTasks()
+
+    fireEvent.change(screen.getByPlaceholderText('Search tasks...'), {
+      target: { value: 'task-abc' },
+    })
+
+    expect(screen.getByText('Build API')).toBeInTheDocument()
+  })
 })

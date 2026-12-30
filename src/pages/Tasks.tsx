@@ -74,6 +74,7 @@ function Tasks() {
     const searchTerm = debouncedSearch.toLowerCase().trim()
 
     const matchesSearch =
+      task.id.toLowerCase().includes(searchTerm) ||
       task.title.toLowerCase().includes(searchTerm) ||
       task.category.toLowerCase().includes(searchTerm) ||
       task.status.toLowerCase().includes(searchTerm) ||
