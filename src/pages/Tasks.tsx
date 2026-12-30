@@ -78,7 +78,8 @@ function Tasks() {
       task.title.toLowerCase().includes(searchTerm) ||
       task.category.toLowerCase().includes(searchTerm) ||
       task.status.toLowerCase().includes(searchTerm) ||
-      task.priority.toLowerCase().includes(searchTerm)
+      task.priority.toLowerCase().includes(searchTerm) ||
+      (searchTerm.includes('-') && task.dueDate.toLowerCase().includes(searchTerm))
 
     const matchesStatus =
       statusFilter === 'All' || task.status === statusFilter

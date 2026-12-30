@@ -100,6 +100,17 @@ describe('Tasks search', () => {
     expect(screen.queryByText('Build API')).not.toBeInTheDocument()
   })
 
+  it('searches tasks by due date', () => {
+    renderTasks()
+
+    fireEvent.change(screen.getByPlaceholderText('Search tasks...'), {
+      target: { value: '2026-12-26' },
+    })
+
+    expect(screen.getByText('Design Landing Page')).toBeInTheDocument()
+    expect(screen.queryByText('Build API')).not.toBeInTheDocument()
+    expect(screen.queryByText('Write Documentation')).not.toBeInTheDocument()
+  })
   it('searches tasks by priority', () => {
     renderTasks()
 
