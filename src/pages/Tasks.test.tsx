@@ -111,6 +111,43 @@ describe('Tasks search', () => {
     expect(screen.queryByText('Build API')).not.toBeInTheDocument()
     expect(screen.queryByText('Write Documentation')).not.toBeInTheDocument()
   })
+  it('filters tasks from the selected start date', () => {
+    renderTasks()
+
+    fireEvent.change(screen.getByLabelText('From Date'), {
+      target: { value: '2026-12-26' },
+    })
+
+    expect(screen.getByText('Design Landing Page')).toBeInTheDocument()
+    expect(screen.getByText('Write Documentation')).toBeInTheDocument()
+    expect(screen.queryByText('Build API')).not.toBeInTheDocument()
+  })
+  it('filters tasks up to the selected end date', () => {
+    renderTasks()
+
+    fireEvent.change(screen.getByLabelText('To Date'), {
+      target: { value: '2026-12-26' },
+    })
+
+    expect(screen.getByText('Build API')).toBeInTheDocument()
+    expect(screen.getByText('Design Landing Page')).toBeInTheDocument()
+    expect(screen.queryByText('Write Documentation')).not.toBeInTheDocument()
+  })
+  it('filters tasks within the selected date range', () => {
+    renderTasks()
+
+    fireEvent.change(screen.getByLabelText('From Date'), {
+      target: { value: '2026-12-26' },
+    })
+
+    fireEvent.change(screen.getByLabelText('To Date'), {
+      target: { value: '2026-12-26' },
+    })
+
+    expect(screen.getByText('Design Landing Page')).toBeInTheDocument()
+    expect(screen.queryByText('Build API')).not.toBeInTheDocument()
+    expect(screen.queryByText('Write Documentation')).not.toBeInTheDocument()
+  })
   it('searches tasks by priority', () => {
     renderTasks()
 
@@ -136,6 +173,14 @@ describe('Tasks search', () => {
     fireEvent.change(filters[2], { target: { value: 'Development' } })
     fireEvent.change(filters[3], { target: { value: 'priority' } })
 
+    fireEvent.change(screen.getByLabelText('From Date'), {
+      target: { value: '2026-12-25' },
+    })
+
+    fireEvent.change(screen.getByLabelText('To Date'), {
+      target: { value: '2026-12-27' },
+    })
+
     fireEvent.click(screen.getByRole('button', { name: 'Clear Filters' }))
 
     expect(screen.getByPlaceholderText('Search tasks...')).toHaveValue('')
@@ -143,6 +188,8 @@ describe('Tasks search', () => {
     expect(filters[1]).toHaveValue('All')
     expect(filters[2]).toHaveValue('All')
     expect(filters[3]).toHaveValue('newest')
+    expect(screen.getByLabelText('From Date')).toHaveValue('')
+    expect(screen.getByLabelText('To Date')).toHaveValue('')
 
     expect(screen.getByText('Build API')).toBeInTheDocument()
     expect(screen.getByText('Design Landing Page')).toBeInTheDocument()

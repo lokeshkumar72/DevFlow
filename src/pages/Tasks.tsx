@@ -54,6 +54,8 @@ function Tasks() {
     setStatusFilter('All')
     setPriorityFilter('All')
     setCategoryFilter('All')
+    setStartDate('')
+    setEndDate('')
     setSortBy('newest')
     setCurrentPage(1)
   }
@@ -61,6 +63,8 @@ function Tasks() {
   const [statusFilter, setStatusFilter] = useState('All')
   const [priorityFilter, setPriorityFilter] = useState('All')
   const [categoryFilter, setCategoryFilter] = useState('All')
+  const [startDate, setStartDate] = useState('')
+  const [endDate, setEndDate] = useState('')
   const [sortBy, setSortBy] = useState('newest')
   const [currentPage, setCurrentPage] = useState(1)
 
@@ -90,11 +94,22 @@ function Tasks() {
     const matchesCategory =
       categoryFilter === 'All' || task.category === categoryFilter
 
+    const hasDueDate =
+      task.dueDate !== 'No due date' && task.dueDate !== ''
+
+    const matchesStartDate =
+      !startDate || (hasDueDate && task.dueDate >= startDate)
+
+    const matchesEndDate =
+      !endDate || (hasDueDate && task.dueDate <= endDate)
+
     return (
       matchesSearch &&
       matchesStatus &&
       matchesPriority &&
-      matchesCategory
+      matchesCategory &&
+      matchesStartDate &&
+      matchesEndDate
     )
   })
 
@@ -389,6 +404,30 @@ function Tasks() {
           </div>
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <input
+              type="date"
+              aria-label="From Date"
+              value={startDate}
+              max={endDate || undefined}
+              onChange={(event) => {
+                setStartDate(event.target.value)
+                setCurrentPage(1)
+              }}
+              className="rounded-lg border border-slate-700 bg-slate-800 px-3 py-3 text-sm text-white outline-none focus:border-blue-500"
+            />
+
+            <input
+              type="date"
+              aria-label="To Date"
+              value={endDate}
+              min={startDate || undefined}
+              onChange={(event) => {
+                setEndDate(event.target.value)
+                setCurrentPage(1)
+              }}
+              className="rounded-lg border border-slate-700 bg-slate-800 px-3 py-3 text-sm text-white outline-none focus:border-blue-500"
+            />
+
             <select
               value={statusFilter}
               onChange={(event) => { setStatusFilter(event.target.value); setCurrentPage(1) }}
