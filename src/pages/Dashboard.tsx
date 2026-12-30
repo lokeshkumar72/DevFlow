@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from 'react'
+﻿import { lazy, Suspense, useEffect, useState } from 'react'
 import {
   CheckSquare,
   Clock,
@@ -17,11 +17,14 @@ const TaskCompletionChart = lazy(() => import('../components/common/TaskCompleti
 import { getTasks } from '../services/taskService'
 import { calculateProductivityStreak, calculateTaskAnalytics } from '../utils/taskAnalytics'
 import type { Task } from '../types/task'
+import useTaskReminders from '../hooks/useTaskReminders'
 
 function Dashboard() {
   const [tasks, setTasks] = useState<Task[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState('')
+
+  useTaskReminders(tasks, isLoading)
 
   useEffect(() => {
     const loadTasks = async () => {
@@ -402,6 +405,8 @@ function Dashboard() {
 }
 
 export default Dashboard
+
+
 
 
 

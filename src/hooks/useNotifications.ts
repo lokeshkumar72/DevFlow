@@ -1,3 +1,4 @@
+﻿import { useCallback } from 'react'
 import useLocalStorage from './useLocalStorage'
 import type { AppNotification } from '../types/notification'
 
@@ -23,6 +24,32 @@ function useNotifications() {
     setNotifications((previous) => [notification, ...previous])
   }
 
+  const addTaskReminder = useCallback((
+    taskId: string,
+    reminderKey: string,
+    title: string,
+    message: string,
+  ) => {
+    setNotifications((previous) => {
+      if (previous.some((item) => item.reminderKey === reminderKey)) {
+        return previous
+      }
+
+      const notification: AppNotification = {
+        id: crypto.randomUUID(),
+        title,
+        message,
+        createdAt: new Date().toISOString(),
+        read: false,
+        type: 'task-reminder',
+        reminderKey,
+        taskId,
+      }
+
+      return [notification, ...previous]
+    })
+  }, [setNotifications])
+
   const markAsRead = (id: string) => {
     setNotifications((previous) =>
       previous.map((notification) =>
@@ -43,6 +70,7 @@ function useNotifications() {
     notifications,
     unreadCount,
     addNotification,
+    addTaskReminder,
     markAsRead,
     markAllAsRead,
   }
