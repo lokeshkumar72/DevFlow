@@ -54,6 +54,7 @@ function Tasks() {
     setStatusFilter('All')
     setPriorityFilter('All')
     setCategoryFilter('All')
+    setOverdueFilter(false)
     setStartDate('')
     setEndDate('')
     setSortBy('newest')
@@ -63,6 +64,7 @@ function Tasks() {
   const [statusFilter, setStatusFilter] = useState('All')
   const [priorityFilter, setPriorityFilter] = useState('All')
   const [categoryFilter, setCategoryFilter] = useState('All')
+  const [overdueFilter, setOverdueFilter] = useState(false)
   const [startDate, setStartDate] = useState('')
   const [endDate, setEndDate] = useState('')
   const [sortBy, setSortBy] = useState('newest')
@@ -73,6 +75,15 @@ function Tasks() {
     setCurrentPage(1)
   }, [searchParams])
   const itemsPerPage = 5
+
+  const today = new Date()
+  const todayString = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`
+
+  const isTaskOverdue = (task: Task) =>
+    task.status !== 'Completed' &&
+    task.dueDate !== '' &&
+    task.dueDate !== 'No due date' &&
+    task.dueDate < todayString
 
   const filteredTasks = tasks.filter((task) => {
     const searchTerm = debouncedSearch.toLowerCase().trim()
@@ -94,6 +105,9 @@ function Tasks() {
     const matchesCategory =
       categoryFilter === 'All' || task.category === categoryFilter
 
+    const matchesOverdue =
+      !overdueFilter || isTaskOverdue(task)
+
     const hasDueDate =
       task.dueDate !== 'No due date' && task.dueDate !== ''
 
@@ -108,6 +122,7 @@ function Tasks() {
       matchesStatus &&
       matchesPriority &&
       matchesCategory &&
+      matchesOverdue &&
       matchesStartDate &&
       matchesEndDate
     )
@@ -428,6 +443,19 @@ function Tasks() {
               className="rounded-lg border border-slate-700 bg-slate-800 px-3 py-3 text-sm text-white outline-none focus:border-blue-500"
             />
 
+            <label className="flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-800 px-3 py-3 text-sm text-white">
+              <input
+                type="checkbox"
+                checked={overdueFilter}
+                onChange={(event) => {
+                  setOverdueFilter(event.target.checked)
+                  setCurrentPage(1)
+                }}
+                className="h-4 w-4 accent-red-500"
+              />
+              Overdue Only
+            </label>
+
             <select
               value={statusFilter}
               onChange={(event) => { setStatusFilter(event.target.value); setCurrentPage(1) }}
@@ -554,6 +582,12 @@ function Tasks() {
                   >
                     {task.status}
                   </span>
+
+                  {isTaskOverdue(task) && (
+                    <span className="rounded-full bg-red-500/10 px-3 py-1 text-xs font-medium text-red-400">
+                      Overdue
+                    </span>
+                  )}
 
                   <span
                     className={`text-xs font-medium ${

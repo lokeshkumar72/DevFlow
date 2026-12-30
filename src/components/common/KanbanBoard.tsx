@@ -1,4 +1,4 @@
-﻿import { useState } from 'react'
+import { useState } from 'react'
 import type { DragEvent } from 'react'
 import { CalendarDays, GripVertical, ListTodo } from 'lucide-react'
 import { Link } from 'react-router-dom'
@@ -42,6 +42,17 @@ const priorityStyles = {
   Low: 'bg-slate-700 text-slate-300',
 }
 
+const isTaskOverdue = (task: Task) => {
+  const today = new Date()
+  const todayString = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`
+
+  return (
+    task.status !== 'Completed' &&
+    task.dueDate !== '' &&
+    task.dueDate !== 'No due date' &&
+    task.dueDate < todayString
+  )
+}
 function KanbanBoard({ tasks, onStatusChange }: KanbanBoardProps) {
   const [draggedTaskId, setDraggedTaskId] = useState<string | null>(null)
   const [updatingTaskId, setUpdatingTaskId] = useState<string | null>(null)
@@ -182,6 +193,11 @@ function KanbanBoard({ tasks, onStatusChange }: KanbanBoardProps) {
                           {task.priority}
                         </span>
 
+                        {isTaskOverdue(task) && (
+                          <span className="rounded-full bg-red-500/10 px-2.5 py-1 text-xs font-medium text-red-400">
+                            Overdue
+                          </span>
+                        )}
                         <span className="flex items-center gap-1 text-xs text-slate-400">
                           <CalendarDays size={13} />
                           {task.dueDate || 'No due date'}

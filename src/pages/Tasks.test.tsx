@@ -181,6 +181,8 @@ describe('Tasks search', () => {
       target: { value: '2026-12-27' },
     })
 
+    fireEvent.click(screen.getByLabelText('Overdue Only'))
+
     fireEvent.click(screen.getByRole('button', { name: 'Clear Filters' }))
 
     expect(screen.getByPlaceholderText('Search tasks...')).toHaveValue('')
@@ -190,10 +192,60 @@ describe('Tasks search', () => {
     expect(filters[3]).toHaveValue('newest')
     expect(screen.getByLabelText('From Date')).toHaveValue('')
     expect(screen.getByLabelText('To Date')).toHaveValue('')
+    expect(screen.getByLabelText('Overdue Only')).not.toBeChecked()
 
     expect(screen.getByText('Build API')).toBeInTheDocument()
     expect(screen.getByText('Design Landing Page')).toBeInTheDocument()
     expect(screen.getByText('Write Documentation')).toBeInTheDocument()
+  })
+
+  it('shows an overdue badge only for overdue incomplete tasks', () => {
+    const customTasks = [
+      { ...sampleTasks[0], dueDate: '2020-01-01' },
+      { ...sampleTasks[1], dueDate: '2099-01-01' },
+      { ...sampleTasks[2], dueDate: '2020-01-01' },
+    ]
+
+    mockUseTasks.mockReturnValue({
+      ...mockUseTasks(),
+      tasks: customTasks,
+    })
+
+    renderTasks()
+
+    expect(screen.getAllByText('Overdue')).toHaveLength(1)
+    expect(screen.getByText('Build API')).toBeInTheDocument()
+    expect(screen.getByText('Write Documentation')).toBeInTheDocument()
+  })
+
+  it('filters to overdue tasks only', () => {
+    const customTasks = [
+      { ...sampleTasks[0], dueDate: '2020-01-01' },
+      { ...sampleTasks[1], dueDate: '2099-01-01' },
+      { ...sampleTasks[2], dueDate: '2020-01-01' },
+      {
+        id: '4',
+        title: 'Task Without Due Date',
+        category: 'General',
+        status: 'Pending',
+        priority: 'Low',
+        dueDate: '',
+      },
+    ]
+
+    mockUseTasks.mockReturnValue({
+      ...mockUseTasks(),
+      tasks: customTasks,
+    })
+
+    renderTasks()
+
+    fireEvent.click(screen.getByLabelText('Overdue Only'))
+
+    expect(screen.getByText('Build API')).toBeInTheDocument()
+    expect(screen.queryByText('Design Landing Page')).not.toBeInTheDocument()
+    expect(screen.queryByText('Write Documentation')).not.toBeInTheDocument()
+    expect(screen.queryByText('Task Without Due Date')).not.toBeInTheDocument()
   })
 
   it('filters tasks by selected category', () => {
