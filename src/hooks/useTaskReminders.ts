@@ -9,6 +9,15 @@ function useTaskReminders(tasks: Task[], isLoading: boolean) {
     true,
   )
 
+  const [remindDueToday] = useLocalStorage<boolean>(
+    'devflow-remind-due-today',
+    true,
+  )
+  const [remindDueTomorrow] = useLocalStorage<boolean>(
+    'devflow-remind-due-tomorrow',
+    true,
+  )
+
   const { addTaskReminder } = useNotifications()
 
   useEffect(() => {
@@ -37,6 +46,13 @@ function useTaskReminders(tasks: Task[], isLoading: boolean) {
       }
 
       const isDueToday = task.dueDate === todayKey
+      if (
+        (isDueToday && !remindDueToday) ||
+        (!isDueToday && !remindDueTomorrow)
+      ) {
+        return
+      }
+
       const reminderKey = `${task.id}-${task.dueDate}`
 
       addTaskReminder(
@@ -46,7 +62,8 @@ function useTaskReminders(tasks: Task[], isLoading: boolean) {
         `"${task.title}" is due ${isDueToday ? 'today' : 'tomorrow'}.`,
       )
     })
-  }, [tasks, isLoading, notificationsEnabled, addTaskReminder])
+  }, [tasks, isLoading, notificationsEnabled, remindDueToday, remindDueTomorrow, addTaskReminder])
 }
 
 export default useTaskReminders
+

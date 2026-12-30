@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+﻿import { useEffect } from 'react'
 import { User, Bell, Shield, Palette, ArrowRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import Card from '../components/ui/Card'
@@ -10,6 +10,16 @@ function Settings() {
 
   const [notifications, setNotifications] = useLocalStorage<boolean>(
     'devflow-notifications',
+    true,
+  )
+
+  const [remindDueToday, setRemindDueToday] = useLocalStorage<boolean>(
+    'devflow-remind-due-today',
+    true,
+  )
+
+  const [remindDueTomorrow, setRemindDueTomorrow] = useLocalStorage<boolean>(
+    'devflow-remind-due-tomorrow',
     true,
   )
 
@@ -100,10 +110,49 @@ function Settings() {
 
             <input
               type="checkbox"
+              aria-label="Notifications"
               checked={notifications}
               onChange={(event) => setNotifications(event.target.checked)}
               className="h-5 w-5 accent-blue-600"
             />
+          </div>
+
+          <div className="ml-8 space-y-4 border-l border-slate-700 pl-4">
+            <div className="flex items-center justify-between gap-4">
+              <div>
+                <p className="text-sm font-medium text-white">
+                  Remind me about tasks due today
+                </p>
+                <p className="text-xs text-slate-500">
+                  Receive reminders for tasks due today.
+                </p>
+              </div>
+              <input
+                type="checkbox"
+                aria-label="Remind me about tasks due today"
+                checked={remindDueToday}
+                onChange={(event) => setRemindDueToday(event.target.checked)}
+                className="h-5 w-5 accent-blue-600"
+              />
+            </div>
+
+            <div className="flex items-center justify-between gap-4">
+              <div>
+                <p className="text-sm font-medium text-white">
+                  Remind me about tasks due tomorrow
+                </p>
+                <p className="text-xs text-slate-500">
+                  Receive advance reminders one day before a task is due.
+                </p>
+              </div>
+              <input
+                type="checkbox"
+                aria-label="Remind me about tasks due tomorrow"
+                checked={remindDueTomorrow}
+                onChange={(event) => setRemindDueTomorrow(event.target.checked)}
+                className="h-5 w-5 accent-blue-600"
+              />
+            </div>
           </div>
 
           <div className="flex items-center justify-between gap-4">
@@ -119,6 +168,7 @@ function Settings() {
 
             <input
               type="checkbox"
+              aria-label="Dark Mode"
               checked={darkMode}
               onChange={(event) => setDarkMode(event.target.checked)}
               className="h-5 w-5 accent-blue-600"
@@ -174,6 +224,9 @@ function Settings() {
 }
 
 export default Settings
+
+
+
 
 
 

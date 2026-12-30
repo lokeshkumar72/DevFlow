@@ -1,4 +1,4 @@
-import { renderHook, waitFor } from '@testing-library/react'
+﻿import { renderHook, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import useTaskReminders from './useTaskReminders'
 import type { Task } from '../types/task'
@@ -87,6 +87,52 @@ describe('useTaskReminders', () => {
     })
   })
 
+  it('does not create reminders for tasks due today when that preference is disabled', async () => {
+    const today = new Date().toLocaleDateString('en-CA')
+    localStorage.setItem('devflow-remind-due-today', 'false')
+
+    renderHook(() =>
+      useTaskReminders([createTask({ dueDate: today })], false),
+    )
+
+    await waitFor(() => {
+      expect(localStorage.getItem('devflow-notification-items')).toBe('[]')
+    })
+  })
+
+  it('does not create reminders for tasks due tomorrow when that preference is disabled', async () => {
+    const tomorrow = new Date()
+    tomorrow.setDate(tomorrow.getDate() + 1)
+    const dueDate = tomorrow.toLocaleDateString('en-CA')
+    localStorage.setItem('devflow-remind-due-tomorrow', 'false')
+
+    renderHook(() =>
+      useTaskReminders([createTask({ dueDate })], false),
+    )
+
+    await waitFor(() => {
+      expect(localStorage.getItem('devflow-notification-items')).toBe('[]')
+    })
+  })
+
+  it('still creates tomorrow reminders when only today reminders are disabled', async () => {
+    const tomorrow = new Date()
+    tomorrow.setDate(tomorrow.getDate() + 1)
+    const dueDate = tomorrow.toLocaleDateString('en-CA')
+    localStorage.setItem('devflow-remind-due-today', 'false')
+
+    renderHook(() =>
+      useTaskReminders([createTask({ dueDate })], false),
+    )
+
+    await waitFor(() => {
+      const saved = JSON.parse(
+        localStorage.getItem('devflow-notification-items') || '[]',
+      )
+      expect(saved).toHaveLength(1)
+      expect(saved[0].title).toBe('Upcoming task reminder')
+    })
+  })
   it('does not create duplicate reminders for the same task and date', async () => {
     const today = new Date().toLocaleDateString('en-CA')
     const task = createTask({ dueDate: today })
@@ -123,4 +169,5 @@ describe('useTaskReminders', () => {
     expect(localStorage.getItem('devflow-notification-items')).toBe('[]')
   })
 })
+
 
