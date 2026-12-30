@@ -1,4 +1,4 @@
-﻿import { useCallback } from 'react'
+import { useCallback } from 'react'
 import useLocalStorage from './useLocalStorage'
 import type { AppNotification } from '../types/notification'
 
@@ -65,6 +65,15 @@ function useNotifications() {
       previous.map((notification) => ({ ...notification, read: true })),
     )
   }
+  const deleteNotification = (id: string) => {
+    setNotifications((previous) =>
+      previous.filter((notification) => notification.id !== id),
+    )
+  }
+
+  const clearAllNotifications = () => {
+    setNotifications([])
+  }
 
   return {
     notifications,
@@ -73,7 +82,10 @@ function useNotifications() {
     addTaskReminder,
     markAsRead,
     markAllAsRead,
+    deleteNotification,
+    clearAllNotifications,
   }
 }
 
 export default useNotifications
+

@@ -6,6 +6,7 @@ import {
   LogOut,
   CheckCheck,
   Check,
+  Trash2,
 } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
@@ -21,6 +22,7 @@ function Navbar({ onMenuClick }: NavbarProps) {
   const navigate = useNavigate()
   const [search, setSearch] = useState('')
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false)
+  const [notificationFilter, setNotificationFilter] = useState<'all' | 'unread'>('all')
 
   const [notificationsEnabled] = useLocalStorage<boolean>(
     'devflow-notifications',
@@ -32,7 +34,11 @@ function Navbar({ onMenuClick }: NavbarProps) {
     unreadCount,
     markAsRead,
     markAllAsRead,
+    deleteNotification,
+    clearAllNotifications,
   } = useNotifications()
+
+  const filteredNotifications = notifications.filter((notification) => notificationFilter === 'all' || !notification.read)
 
   const handleLogout = async () => {
     await logout()
@@ -115,15 +121,29 @@ function Navbar({ onMenuClick }: NavbarProps) {
                   </p>
                 </div>
 
-                {notificationsEnabled && unreadCount > 0 && (
-                  <button
-                    type="button"
-                    onClick={markAllAsRead}
-                    className="flex items-center gap-1 text-xs font-medium text-blue-400 hover:text-blue-300"
-                  >
-                    <CheckCheck size={15} />
-                    Mark all read
-                  </button>
+                {notificationsEnabled && (
+                  <div className="flex items-center gap-3">
+                    {unreadCount > 0 && (
+                      <button
+                        type="button"
+                        onClick={markAllAsRead}
+                        className="flex items-center gap-1 text-xs font-medium text-blue-400 hover:text-blue-300"
+                      >
+                        <CheckCheck size={15} />
+                        Mark all read
+                      </button>
+                    )}
+                    {notifications.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={clearAllNotifications}
+                        className="flex items-center gap-1 text-xs font-medium text-red-400 hover:text-red-300"
+                      >
+                        <Trash2 size={14} />
+                        Clear all
+                      </button>
+                    )}
+                  </div>
                 )}
               </div>
 
@@ -158,47 +178,63 @@ function Navbar({ onMenuClick }: NavbarProps) {
                   </p>
                 </div>
               ) : (
-                <div className="max-h-80 overflow-y-auto">
-                  {notifications.map((notification) => (
-                    <div
-                      key={notification.id}
-                      className={`border-b border-slate-800 px-4 py-3 last:border-b-0 ${
-                        notification.read ? 'bg-slate-900' : 'bg-blue-500/5'
-                      }`}
-                    >
-                      <div className="flex items-start gap-3">
-                        <span
-                          className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${
-                            notification.read ? 'bg-slate-600' : 'bg-blue-500'
-                          }`}
-                        />
-
-                        <div className="min-w-0 flex-1">
-                          <p className="text-sm font-medium text-white">
-                            {notification.title}
-                          </p>
-                          <p className="mt-1 text-xs leading-relaxed text-slate-400">
-                            {notification.message}
-                          </p>
-                          <p className="mt-2 text-[11px] text-slate-500">
-                            {new Date(notification.createdAt).toLocaleString()}
-                          </p>
+                <>
+                  <div className="flex gap-2 border-b border-slate-800 px-4 py-2">
+                    <button type="button" onClick={() => setNotificationFilter('all')} className={`rounded-md px-3 py-1.5 text-xs font-medium ${notificationFilter === 'all' ? 'bg-blue-600 text-white' : 'text-slate-400 hover:bg-slate-800'}`}>
+                      All ({notifications.length})
+                    </button>
+                    <button type="button" onClick={() => setNotificationFilter('unread')} className={`rounded-md px-3 py-1.5 text-xs font-medium ${notificationFilter === 'unread' ? 'bg-blue-600 text-white' : 'text-slate-400 hover:bg-slate-800'}`}>
+                      Unread ({unreadCount})
+                    </button>
+                  </div>
+                  {filteredNotifications.length === 0 ? (
+                    <p className="px-5 py-8 text-center text-sm text-slate-400">
+                      {notificationFilter === 'unread' ? 'No unread notifications' : "You're all caught up!"}
+                    </p>
+                  ) : (
+                    <div className="max-h-80 overflow-y-auto">
+                      {filteredNotifications.map((notification) => (
+                        <div
+                          key={notification.id}
+                          className={`border-b border-slate-800 px-4 py-3 last:border-b-0 ${notification.read ? 'bg-slate-900' : 'bg-blue-500/5'}`}
+                        >
+                          <div className="flex items-start gap-3">
+                            <span className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${notification.read ? 'bg-slate-600' : 'bg-blue-500'}`} />
+                            <div className="min-w-0 flex-1">
+                              {notification.type === 'task-reminder' && notification.taskId ? (
+                                <button
+                                  type="button"
+                                  className="text-left text-sm font-medium text-blue-400 hover:text-blue-300"
+                                  onClick={() => {
+                                    markAsRead(notification.id)
+                                    setIsNotificationsOpen(false)
+                                    navigate(`/tasks/${notification.taskId}`)
+                                  }}
+                                >
+                                  {notification.title}
+                                </button>
+                              ) : (
+                                <p className="text-sm font-medium text-white">{notification.title}</p>
+                              )}
+                              <p className="mt-1 text-xs leading-relaxed text-slate-400">{notification.message}</p>
+                              <p className="mt-2 text-[11px] text-slate-500">{new Date(notification.createdAt).toLocaleString()}</p>
+                            </div>
+                            <div className="flex items-center gap-1">
+                              {!notification.read && (
+                                <button type="button" aria-label={`Mark ${notification.title} as read`} onClick={() => markAsRead(notification.id)} className="rounded-md p-1.5 text-slate-400 hover:bg-slate-700 hover:text-blue-400">
+                                  <Check size={16} />
+                                </button>
+                              )}
+                              <button type="button" aria-label={`Delete ${notification.title}`} onClick={() => deleteNotification(notification.id)} className="rounded-md p-1.5 text-slate-400 hover:bg-slate-700 hover:text-red-400">
+                                <Trash2 size={16} />
+                              </button>
+                            </div>
+                          </div>
                         </div>
-
-                        {!notification.read && (
-                          <button
-                            type="button"
-                            aria-label={`Mark ${notification.title} as read`}
-                            onClick={() => markAsRead(notification.id)}
-                            className="rounded-md p-1.5 text-slate-400 hover:bg-slate-700 hover:text-blue-400"
-                          >
-                            <Check size={16} />
-                          </button>
-                        )}
-                      </div>
+                      ))}
                     </div>
-                  ))}
-                </div>
+                  )}
+                </>
               )}
             </div>
           )}
@@ -227,3 +263,9 @@ function Navbar({ onMenuClick }: NavbarProps) {
 }
 
 export default Navbar
+
+
+
+
+
+

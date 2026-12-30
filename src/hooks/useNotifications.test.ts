@@ -62,6 +62,39 @@ describe('useNotifications', () => {
     expect(result.current.notifications.every((item) => item.read)).toBe(true)
   })
 
+  it('deletes an individual notification', () => {
+    const { result } = renderHook(() => useNotifications())
+
+    act(() => {
+      result.current.addNotification('First task', 'First message.')
+      result.current.addNotification('Second task', 'Second message.')
+    })
+
+    const notificationId = result.current.notifications[0].id
+
+    act(() => {
+      result.current.deleteNotification(notificationId)
+    })
+
+    expect(result.current.notifications).toHaveLength(1)
+    expect(result.current.notifications[0].title).toBe('First task')
+  })
+
+  it('clears all notifications', () => {
+    const { result } = renderHook(() => useNotifications())
+
+    act(() => {
+      result.current.addNotification('First task', 'First message.')
+      result.current.addNotification('Second task', 'Second message.')
+    })
+
+    act(() => {
+      result.current.clearAllNotifications()
+    })
+
+    expect(result.current.notifications).toEqual([])
+    expect(result.current.unreadCount).toBe(0)
+  })
   it('persists notifications in localStorage', async () => {
     const { result } = renderHook(() => useNotifications())
 
@@ -79,3 +112,4 @@ describe('useNotifications', () => {
     })
   })
 })
+
