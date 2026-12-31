@@ -12,6 +12,9 @@ const sendPasswordResetEmail = async (email, resetUrl) => {
     host: SMTP_HOST || "smtp.gmail.com",
     port: Number(SMTP_PORT || 465),
     secure: process.env.SMTP_SECURE !== "false",
+    connectionTimeout: 10000,
+    greetingTimeout: 10000,
+    socketTimeout: 15000,
     auth: {
       user: SMTP_USER,
       pass: SMTP_PASS,
