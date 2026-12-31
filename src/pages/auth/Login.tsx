@@ -33,7 +33,7 @@ function Login() {
     setIsSubmitting(true)
 
     try {
-      await login(email.trim(), password)
+      await login(email.trim(), password, rememberMe)
       navigate('/dashboard')
     } catch (error) {
       if (axios.isAxiosError(error)) {
@@ -80,13 +80,9 @@ function Login() {
             <label htmlFor="login-password" className="text-sm font-medium text-slate-300">
               Password
             </label>
-            <button
-              type="button"
-              className="text-xs font-medium text-blue-400 hover:text-blue-300"
-              onClick={() => alert('Password recovery will be added later.')}
-            >
+            <Link to="/forgot-password" className="text-xs font-medium text-blue-400 hover:text-blue-300">
               Forgot password?
-            </button>
+            </Link>
           </div>
 
           <div className="relative">
@@ -149,3 +145,6 @@ function Login() {
 }
 
 export default Login
+
+
+

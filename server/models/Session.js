@@ -21,6 +21,10 @@ const sessionSchema = new mongoose.Schema(
       type: String,
       default: "Unknown",
     },
+    rememberMe: {
+      type: Boolean,
+      default: false,
+    },
     expiresAt: {
       type: Date,
       required: true,
@@ -34,14 +38,9 @@ const sessionSchema = new mongoose.Schema(
       default: Date.now,
     },
   },
-  {
-    timestamps: true,
-  },
+  { timestamps: true },
 );
 
-sessionSchema.index(
-  { expiresAt: 1 },
-  { expireAfterSeconds: 0 },
-);
+sessionSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 
 module.exports = mongoose.model("Session", sessionSchema);

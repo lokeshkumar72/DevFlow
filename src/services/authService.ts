@@ -54,15 +54,32 @@ const authService = {
     return response.data.data
   },
 
-  async login(email: string, password: string) {
+  async login(email: string, password: string, rememberMe: boolean) {
     const response = await api.post<AuthResponse<LoginResponse>>(
       '/auth/login',
-      { email, password },
+      { email, password, rememberMe },
     )
 
     return response.data.data
   },
 
+  async forgotPassword(email: string) {
+    const response = await api.post<AuthResponse<null>>(
+      '/auth/forgot-password',
+      { email },
+    )
+
+    return response.data
+  },
+
+  async resetPassword(token: string, password: string) {
+    const response = await api.post<AuthResponse<null>>(
+      '/auth/reset-password',
+      { token, password },
+    )
+
+    return response.data
+  },
   async refresh() {
     const response = await api.post<AuthResponse<RefreshResponse>>(
       '/auth/refresh',
@@ -138,4 +155,6 @@ const authService = {
 }
 
 export default authService
+
+
 

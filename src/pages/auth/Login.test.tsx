@@ -80,6 +80,7 @@ describe('Login', () => {
       expect(mockLogin).toHaveBeenCalledWith(
         'lokesh@example.com',
         'password123',
+        false,
       )
     })
 
@@ -125,3 +126,5 @@ describe('Login', () => {
     expect(rememberMe).toBeChecked()
   })
 })
+
+

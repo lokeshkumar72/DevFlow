@@ -1,7 +1,10 @@
-const express = require("express");
+﻿const express = require("express");
+const { rateLimit } = require("express-rate-limit");
+const crypto = require("crypto");
 const bcrypt = require("bcryptjs");
 const User = require("../models/User");
 const Session = require("../models/Session");
+const { sendPasswordResetEmail } = require("../utils/email");
 const { protect } = require("../middleware/authMiddleware");
 
 const {
@@ -13,6 +16,10 @@ const {
 } = require("../utils/tokens");
 
 const router = express.Router();
+
+const forgotPasswordLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 5, standardHeaders: "draft-8", legacyHeaders: false, message: { success: false, message: "Too many requests. Please try again later." } });
+
+const resetPasswordLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 5, standardHeaders: "draft-8", legacyHeaders: false, message: { success: false, message: "Too many requests. Please try again later." } });
 
 // POST /api/auth/signup
 router.post("/signup", async (req, res) => {
@@ -116,7 +123,7 @@ router.post("/signup", async (req, res) => {
 // POST /api/auth/login
 router.post("/login", async (req, res) => {
   try {
-    const { email, password } = req.body;
+    const { email, password, rememberMe = false } = req.body;
 
     if (
       typeof email !== "string" ||
@@ -162,14 +169,17 @@ router.post("/login", async (req, res) => {
       });
     }
 
+    const shouldRememberMe = rememberMe === true;
+
     const refreshToken = generateRefreshToken();
 
     const session = await Session.create({
       userId: user._id,
+      rememberMe: shouldRememberMe,
       refreshTokenHash: hashRefreshToken(refreshToken),
       userAgent: req.get("user-agent") || "Unknown device",
       ipAddress: req.ip || "Unknown",
-      expiresAt: getRefreshTokenExpiry(),
+      expiresAt: getRefreshTokenExpiry(shouldRememberMe),
     });
 
     const accessToken = generateAccessToken(
@@ -180,7 +190,7 @@ router.post("/login", async (req, res) => {
     res.cookie(
       "refreshToken",
       refreshToken,
-      getRefreshCookieOptions(),
+      getRefreshCookieOptions(shouldRememberMe),
     );
 
     return res.status(200).json({
@@ -228,11 +238,28 @@ router.post("/refresh", async (req, res) => {
     }
 
     const oldHash = hashRefreshToken(oldRefreshToken);
+    const existingSession = await Session.findOne({
+      refreshTokenHash: oldHash,
+      revokedAt: null,
+      expiresAt: { $gt: new Date() },
+    });
+
+    if (!existingSession) {
+      res.clearCookie("refreshToken", getRefreshCookieOptions());
+
+      return res.status(401).json({
+        success: false,
+        message: "Session expired or revoked",
+      });
+    }
+
+    const rememberMe = existingSession.rememberMe === true;
     const newRefreshToken = generateRefreshToken();
     const newHash = hashRefreshToken(newRefreshToken);
 
     const session = await Session.findOneAndUpdate(
       {
+        _id: existingSession._id,
         refreshTokenHash: oldHash,
         revokedAt: null,
         expiresAt: { $gt: new Date() },
@@ -240,7 +267,7 @@ router.post("/refresh", async (req, res) => {
       {
         $set: {
           refreshTokenHash: newHash,
-          expiresAt: getRefreshTokenExpiry(),
+          expiresAt: getRefreshTokenExpiry(rememberMe),
           lastUsedAt: new Date(),
         },
       },
@@ -261,7 +288,11 @@ router.post("/refresh", async (req, res) => {
       session._id,
     );
 
-    res.cookie("refreshToken", newRefreshToken, getRefreshCookieOptions());
+    res.cookie(
+      "refreshToken",
+      newRefreshToken,
+      getRefreshCookieOptions(rememberMe),
+    );
     res.set("Cache-Control", "no-store");
 
     return res.status(200).json({
@@ -562,4 +593,136 @@ router.post("/logout", protect, async (req, res) => {
     });
   }
 });
+router.post("/forgot-password", forgotPasswordLimiter, async (req, res) => {
+  const genericMessage =
+    "If an account with that email exists, a password reset link will be sent.";
+
+  try {
+    const email =
+      typeof req.body.email === "string"
+        ? req.body.email.trim().toLowerCase()
+        : "";
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return res.status(400).json({
+        success: false,
+        message: "Please provide a valid email address",
+      });
+    }
+
+    const user = await User.findOne({ email });
+
+    if (user) {
+      const resetToken = crypto.randomBytes(32).toString("hex");
+      const resetTokenHash = crypto
+        .createHash("sha256")
+        .update(resetToken)
+        .digest("hex");
+
+      user.passwordResetTokenHash = resetTokenHash;
+      user.passwordResetExpires = new Date(Date.now() + 15 * 60 * 1000);
+      await user.save();
+
+      const clientUrl = process.env.CLIENT_URL || "http://localhost:5173";
+      const resetUrl =
+        `${clientUrl.replace(/\/$/, "")}/reset-password/${resetToken}`;
+
+      try {
+        await sendPasswordResetEmail(user.email, resetUrl);
+      } catch (emailError) {
+        user.passwordResetTokenHash = undefined;
+        user.passwordResetExpires = undefined;
+        await user.save();
+        console.error("Password reset email error:", emailError.message);
+      }
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: genericMessage,
+    });
+  } catch (error) {
+    console.error("Forgot password error:", error.message);
+
+    return res.status(200).json({
+      success: true,
+      message: genericMessage,
+    });
+  }
+});
+router.post("/reset-password", resetPasswordLimiter, async (req, res) => {
+  try {
+    const { token, password } = req.body;
+
+    if (
+      typeof token !== "string" ||
+      !/^[a-f0-9]{64}$/i.test(token) ||
+      typeof password !== "string" ||
+      password.length < 8 ||
+      Buffer.byteLength(password, "utf8") > 72
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid or expired reset link, or password does not meet requirements",
+      });
+    }
+
+    const tokenHash = crypto
+      .createHash("sha256")
+      .update(token)
+      .digest("hex");
+
+    const passwordHash = await bcrypt.hash(password, 12);
+    const now = new Date();
+
+    const user = await User.findOneAndUpdate(
+      {
+        passwordResetTokenHash: tokenHash,
+        passwordResetExpires: { $gt: now },
+      },
+      {
+        $set: { password: passwordHash },
+        $unset: {
+          passwordResetTokenHash: "",
+          passwordResetExpires: "",
+        },
+      },
+      { new: true },
+    );
+
+    if (!user) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid or expired reset link",
+      });
+    }
+
+    await Session.updateMany(
+      { userId: user._id, revokedAt: null },
+      { $set: { revokedAt: now } },
+    );
+
+    res.set("Cache-Control", "no-store");
+
+    return res.status(200).json({
+      success: true,
+      message: "Password reset successfully. Please log in again.",
+    });
+  } catch (error) {
+    console.error("Reset password error:", error.message);
+
+    return res.status(500).json({
+      success: false,
+      message: "Unable to reset password",
+    });
+  }
+});
 module.exports = router;
+
+
+
+
+
+
+
+

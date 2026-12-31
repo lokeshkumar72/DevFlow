@@ -67,8 +67,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
     setUser(updatedUser)
   }
 
-  const login = async (email: string, password: string) => {
-    const response = await authService.login(email, password)
+  const login = async (email: string, password: string, rememberMe: boolean) => {
+    const response = await authService.login(email, password, rememberMe)
 
     tokenStore.setAccessToken(response.accessToken)
     setAccessToken(response.accessToken)
@@ -103,6 +103,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     </AuthContext.Provider>
   )
 }
+
 
 
 

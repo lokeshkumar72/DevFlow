@@ -12,7 +12,7 @@ export interface AuthContextType {
   accessToken: string | null
   isAuthenticated: boolean
   isLoading: boolean
-  login: (email: string, password: string) => Promise<void>
+  login: (email: string, password: string, rememberMe: boolean) => Promise<void>
   logout: () => Promise<void>
   updateUser: (updatedUser: User) => void
 }
@@ -20,4 +20,5 @@ export interface AuthContextType {
 export const AuthContext = createContext<AuthContextType | undefined>(
   undefined,
 )
+
 
