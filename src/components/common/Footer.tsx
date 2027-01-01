@@ -14,22 +14,18 @@ function Footer({ landingPage = false }: FooterProps) {
             <span>Built with React, TypeScript, Tailwind CSS and Vite.</span>
           ) : (
             <span className="inline-flex items-center gap-1.5 align-middle">
-              <span>
-                Designed &amp; Developed by{' '}
-                <span className="font-medium text-slate-200">
-                  gitpush_with.lokesh
-                </span>
-              </span>
+              <span>Designed &amp; Developed by</span>
               <a
                 href="https://www.instagram.com/gitpush_with.lokesh/"
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Visit gitpush_with.lokesh on Instagram"
-                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-slate-400 transition hover:bg-slate-800 hover:text-pink-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-400"
+                className="inline-flex items-center gap-1.5 font-medium text-slate-200 transition hover:text-pink-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-400"
               >
+                <span>gitpush_with.lokesh</span>
                 <svg
                   aria-hidden="true"
-                  className="h-5 w-5"
+                  className="h-4 w-4"
                   fill="none"
                   viewBox="0 0 24 24"
                   stroke="currentColor"
