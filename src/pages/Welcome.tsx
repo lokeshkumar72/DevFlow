@@ -63,14 +63,14 @@ function Welcome() {
           </Link>
 
           <div className="mt-12 border-t border-slate-800 pt-6 text-sm text-slate-500">
-            <span className="inline-flex items-center gap-1.5">
-              <span>Designed &amp; Developed by</span>
+            <span className="-mx-8 flex flex-nowrap items-center gap-1 whitespace-nowrap text-[11px] sm:mx-0 sm:gap-1.5 sm:text-sm">
+              <span className="whitespace-nowrap">Designed &amp; Developed by</span>
               <a
                 href="https://www.instagram.com/gitpush_with.lokesh/"
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Visit gitpush_with.lokesh on Instagram"
-                className="inline-flex items-center gap-1.5 font-medium text-slate-300 transition hover:text-pink-400"
+                className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap font-medium text-slate-300 transition hover:text-pink-400 sm:gap-1.5"
               >
                 <span>gitpush_with.lokesh</span>
                 <svg
